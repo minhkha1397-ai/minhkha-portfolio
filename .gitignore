@@ -1,0 +1,19 @@
+# Raw source videos & old boards
+1_Video_ChonLoc/
+2_Board_Cu/
+build_out*/
+_tmp_wall/
+
+# Archives, raw media & helper scripts
+*.zip
+*.mkv
+*.py
+
+# Local working docs & uncropped source portrait
+brief.md
+HUONG_DAN_CAP_NHAT.md
+hình avatar.jpg
+
+# OS metadata
+.DS_Store
+Thumbs.db

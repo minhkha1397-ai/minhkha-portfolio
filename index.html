@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050507">
+  <meta name="description" content="Minh Kha (Nguyen Minh Kha) — Video Editor & Motion Designer. Brand films, event recaps, SaaS motion graphics, and high-retention short-form video.">
+  <title>MINH KHA — Video Editor &amp; Motion Designer</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23050507'/%3E%3Crect x='2' y='2' width='28' height='28' rx='5' fill='none' stroke='%23E50914' stroke-width='2'/%3E%3Cpolygon points='12,9 24,16 12,23' fill='%23E50914'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@700;800;900&family=Plus+Jakarta+Sans:wght@700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Pure CSS GPU-Composited Animated Dark-Red Aurora Backdrop (Zero WebGL Occlusion Bug) + Floating Ember Dust -->
+  <div class="aurora-bg" id="aurora-bg" aria-hidden="true">
+    <span class="aurora-orb aurora-orb--a"></span>
+    <span class="aurora-orb aurora-orb--b"></span>
+    <span class="aurora-orb aurora-orb--c"></span>
+  </div>
+  <canvas id="ember-canvas" class="ember-canvas" aria-hidden="true"></canvas>
+
+  <!-- PC Interactive Cursor Spotlight (Top Layer, Pointer-Events None) -->
+  <div class="cursor-glow" id="cursor-glow" aria-hidden="true">
+    <span class="cursor-glow-core"></span>
+  </div>
+
+  <!-- Minimal Sticky Navigation -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand-mark" aria-label="Minh Kha Home">
+        <span class="rec-dot" aria-hidden="true"></span>
+        <span class="brand-name" id="header-brand">MINH KHA</span>
+        <span class="brand-sep" aria-hidden="true">/</span>
+        <span class="brand-sub">PORTFOLIO</span>
+      </a>
+      <nav class="header-nav" aria-label="Primary Navigation">
+        <a href="#selected-work" class="nav-link">Selected Work</a>
+        <a href="#experience" class="nav-link">Experience</a>
+        <a href="#contact" class="nav-link">Contact</a>
+        <a id="header-cta" href="mailto:minhkha1397@gmail.com" class="btn-cta-sm sheen-btn">Let's Talk</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       HERO — CINEMATIC DARK RED-BLACK ECLIPSE COVER
+       ===================================================================== -->
+  <section class="hero" id="top">
+    <div class="hero-ambient-aura" aria-hidden="true"></div>
+
+    <div class="container hero-stage">
+      <!-- Top-Left Availability Pill ABOVE the giant PORTFOLIO lettering -->
+      <div class="hero-top-row">
+        <div class="hero-status">
+          <span class="status-pulse" aria-hidden="true"></span>
+          <span id="hero-availability">Available for Freelance &amp; Full-Time Projects</span>
+        </div>
+      </div>
+
+      <!-- Edge-to-Edge Monumental Translucent PORTFOLIO SVG (Auto-Fitted ViewBox, Zero Letter Overlap) -->
+      <div class="hero-watermark-wrap" id="hero-watermark" aria-hidden="true">
+        <svg class="hero-watermark-svg" id="portfolio-svg" viewBox="3.1 1.2 1701.0 217.3" preserveAspectRatio="xMidYMid meet" role="presentation">
+          <defs>
+            <!-- Translucent Ruby-Glass Interior -->
+            <linearGradient id="pf-glass-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FF2626" stop-opacity="0.18" />
+              <stop offset="48%" stop-color="#B8000F" stop-opacity="0.08" />
+              <stop offset="100%" stop-color="#220004" stop-opacity="0.01" />
+            </linearGradient>
+
+            <!-- Luminous Crimson Outline Stroke -->
+            <linearGradient id="pf-stroke-grad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FF3B30" stop-opacity="0.86" />
+              <stop offset="55%" stop-color="#E50914" stop-opacity="0.54" />
+              <stop offset="100%" stop-color="#6B000A" stop-opacity="0.14" />
+            </linearGradient>
+
+            <!-- Continuous Specular Light Sweep Beam -->
+            <linearGradient id="pf-sweep-grad" x1="-0.35" y1="0" x2="0.18" y2="0.25" gradientUnits="objectBoundingBox">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
+              <stop offset="36%" stop-color="#FF3B30" stop-opacity="0.26" />
+              <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.62" />
+              <stop offset="64%" stop-color="#FF5500" stop-opacity="0.24" />
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+              <animateTransform
+                attributeName="gradientTransform"
+                type="translate"
+                from="-0.9 0"
+                to="1.9 0"
+                dur="4.6s"
+                repeatCount="indefinite"
+              />
+            </linearGradient>
+
+            <!-- Soft Neon Outer Glow -->
+            <filter id="pf-soft-glow" x="-4%" y="-18%" width="108%" height="136%">
+              <feGaussianBlur stdDeviation="4.5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+
+            <!-- Clean Alpha-Choke Defringe Filter for Portrait Cutout (Removes dark rembg edge fringe cleanly) -->
+            <filter id="clean-cutout-edge" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+              <feMorphology in="SourceAlpha" operator="erode" radius="1.4" result="eroded" />
+              <feGaussianBlur in="eroded" stdDeviation="0.65" result="softAlpha" />
+              <feComposite in="SourceGraphic" in2="softAlpha" operator="in" />
+            </filter>
+          </defs>
+
+          <!-- Pure Single-Outline Vector PORTFOLIO (Zero Internal Overlap Lines on P, R, F) -->
+          <path
+            d="M89.3 20.0Q126.1 20.0 145.1 34.9Q164.1 49.7 164.1 77.2Q164.1 93.6 157.3 108.0Q150.5 122.4 134.5 131.3Q118.6 140.3 91.3 140.3H78.3V200.0H19.1V20.0ZM89.0 59.3H78.3V100.7H86.7Q93.1 100.7 99.3 95.8Q105.5 90.8 105.5 78.5Q105.5 69.9 101.5 64.6Q97.4 59.3 89.0 59.3Z M384.7 109.7Q384.7 137.7 375.2 158.5Q365.6 179.3 344.6 190.9Q323.5 202.5 289.0 202.5Q256.0 202.5 234.8 190.9Q213.7 179.3 203.5 158.4Q193.4 137.5 193.4 109.5Q193.4 81.5 203.5 60.7Q213.7 39.9 234.8 28.6Q256.0 17.2 289.3 17.2Q323.5 17.2 344.6 28.7Q365.6 40.2 375.2 61.0Q384.7 81.8 384.7 109.7ZM255.4 109.7Q255.4 134.2 263.1 148.1Q270.8 161.9 289.0 161.9Q307.9 161.9 315.3 148.1Q322.7 134.2 322.7 109.7Q322.7 85.3 315.4 71.2Q308.2 57.1 289.3 57.1Q270.5 57.1 263.0 71.2Q255.4 85.3 255.4 109.7Z M496.6 20.0Q576.6 20.0 576.6 73.2Q576.6 106.0 545.6 121.6L601.9 200.0H534.6L496.3 134.5H487.9V200.0H428.8V20.0ZM496.9 56.8H487.9V97.9H495.8Q500.7 97.9 505.6 95.8Q510.5 93.6 513.9 88.7Q517.2 83.8 517.2 75.5Q517.2 66.6 512.6 61.7Q507.9 56.8 496.9 56.8Z M717.3 200.0H658.1V59.8H613.8V20.0H761.6V59.8H717.3Z M862.5 200.0H804.5V20.0H921.6V59.1H862.5V93.4H916.7V132.4H862.5Z M1140.8 109.7Q1140.8 137.7 1131.3 158.5Q1121.7 179.3 1100.7 190.9Q1079.6 202.5 1045.1 202.5Q1012.1 202.5 990.9 190.9Q969.8 179.3 959.6 158.4Q949.5 137.5 949.5 109.5Q949.5 81.5 959.6 60.7Q969.8 39.9 990.9 28.6Q1012.1 17.2 1045.4 17.2Q1079.6 17.2 1100.7 28.7Q1121.7 40.2 1131.3 61.0Q1140.8 81.8 1140.8 109.7ZM1011.5 109.7Q1011.5 134.2 1019.2 148.1Q1026.9 161.9 1045.1 161.9Q1064.0 161.9 1071.4 148.1Q1078.8 134.2 1078.8 109.7Q1078.8 85.3 1071.5 71.2Q1064.3 57.1 1045.4 57.1Q1026.6 57.1 1019.1 71.2Q1011.5 85.3 1011.5 109.7Z M1184.9 200.0V20.0H1244.0V160.7H1316.5V200.0Z M1460.6 200.0H1352.2V172.3L1376.8 163.7V56.1L1352.2 47.7V20.0H1460.6V47.7L1436.2 56.1V163.7L1460.6 172.3Z M1688.2 109.7Q1688.2 137.7 1678.6 158.5Q1669.0 179.3 1648.0 190.9Q1627.0 202.5 1592.5 202.5Q1559.5 202.5 1538.3 190.9Q1517.1 179.3 1507.0 158.4Q1496.8 137.5 1496.8 109.5Q1496.8 81.5 1507.0 60.7Q1517.1 39.9 1538.3 28.6Q1559.5 17.2 1592.8 17.2Q1627.0 17.2 1648.0 28.7Q1669.0 40.2 1678.6 61.0Q1688.2 81.8 1688.2 109.7ZM1558.9 109.7Q1558.9 134.2 1566.6 148.1Q1574.2 161.9 1592.5 161.9Q1611.4 161.9 1618.7 148.1Q1626.1 134.2 1626.1 109.7Q1626.1 85.3 1618.9 71.2Q1611.6 57.1 1592.8 57.1Q1574.0 57.1 1566.4 71.2Q1558.9 85.3 1558.9 109.7Z"
+            fill="url(#pf-glass-fill)"
+            stroke="url(#pf-stroke-grad)"
+            stroke-width="2.6"
+            stroke-linejoin="round"
+            filter="url(#pf-soft-glow)"
+          />
+
+          <!-- Animated Specular Light Sweep Overlay -->
+          <path
+            d="M89.3 20.0Q126.1 20.0 145.1 34.9Q164.1 49.7 164.1 77.2Q164.1 93.6 157.3 108.0Q150.5 122.4 134.5 131.3Q118.6 140.3 91.3 140.3H78.3V200.0H19.1V20.0ZM89.0 59.3H78.3V100.7H86.7Q93.1 100.7 99.3 95.8Q105.5 90.8 105.5 78.5Q105.5 69.9 101.5 64.6Q97.4 59.3 89.0 59.3Z M384.7 109.7Q384.7 137.7 375.2 158.5Q365.6 179.3 344.6 190.9Q323.5 202.5 289.0 202.5Q256.0 202.5 234.8 190.9Q213.7 179.3 203.5 158.4Q193.4 137.5 193.4 109.5Q193.4 81.5 203.5 60.7Q213.7 39.9 234.8 28.6Q256.0 17.2 289.3 17.2Q323.5 17.2 344.6 28.7Q365.6 40.2 375.2 61.0Q384.7 81.8 384.7 109.7ZM255.4 109.7Q255.4 134.2 263.1 148.1Q270.8 161.9 289.0 161.9Q307.9 161.9 315.3 148.1Q322.7 134.2 322.7 109.7Q322.7 85.3 315.4 71.2Q308.2 57.1 289.3 57.1Q270.5 57.1 263.0 71.2Q255.4 85.3 255.4 109.7Z M496.6 20.0Q576.6 20.0 576.6 73.2Q576.6 106.0 545.6 121.6L601.9 200.0H534.6L496.3 134.5H487.9V200.0H428.8V20.0ZM496.9 56.8H487.9V97.9H495.8Q500.7 97.9 505.6 95.8Q510.5 93.6 513.9 88.7Q517.2 83.8 517.2 75.5Q517.2 66.6 512.6 61.7Q507.9 56.8 496.9 56.8Z M717.3 200.0H658.1V59.8H613.8V20.0H761.6V59.8H717.3Z M862.5 200.0H804.5V20.0H921.6V59.1H862.5V93.4H916.7V132.4H862.5Z M1140.8 109.7Q1140.8 137.7 1131.3 158.5Q1121.7 179.3 1100.7 190.9Q1079.6 202.5 1045.1 202.5Q1012.1 202.5 990.9 190.9Q969.8 179.3 959.6 158.4Q949.5 137.5 949.5 109.5Q949.5 81.5 959.6 60.7Q969.8 39.9 990.9 28.6Q1012.1 17.2 1045.4 17.2Q1079.6 17.2 1100.7 28.7Q1121.7 40.2 1131.3 61.0Q1140.8 81.8 1140.8 109.7ZM1011.5 109.7Q1011.5 134.2 1019.2 148.1Q1026.9 161.9 1045.1 161.9Q1064.0 161.9 1071.4 148.1Q1078.8 134.2 1078.8 109.7Q1078.8 85.3 1071.5 71.2Q1064.3 57.1 1045.4 57.1Q1026.6 57.1 1019.1 71.2Q1011.5 85.3 1011.5 109.7Z M1184.9 200.0V20.0H1244.0V160.7H1316.5V200.0Z M1460.6 200.0H1352.2V172.3L1376.8 163.7V56.1L1352.2 47.7V20.0H1460.6V47.7L1436.2 56.1V163.7L1460.6 172.3Z M1688.2 109.7Q1688.2 137.7 1678.6 158.5Q1669.0 179.3 1648.0 190.9Q1627.0 202.5 1592.5 202.5Q1559.5 202.5 1538.3 190.9Q1517.1 179.3 1507.0 158.4Q1496.8 137.5 1496.8 109.5Q1496.8 81.5 1507.0 60.7Q1517.1 39.9 1538.3 28.6Q1559.5 17.2 1592.8 17.2Q1627.0 17.2 1648.0 28.7Q1669.0 40.2 1678.6 61.0Q1688.2 81.8 1688.2 109.7ZM1558.9 109.7Q1558.9 134.2 1566.6 148.1Q1574.2 161.9 1592.5 161.9Q1611.4 161.9 1618.7 148.1Q1626.1 134.2 1626.1 109.7Q1626.1 85.3 1618.9 71.2Q1611.6 57.1 1592.8 57.1Q1574.0 57.1 1566.4 71.2Q1558.9 85.3 1558.9 109.7Z"
+            fill="url(#pf-sweep-grad)"
+            stroke="url(#pf-sweep-grad)"
+            stroke-width="2"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+
+      <!-- 3-Column Foreground Content Layer -->
+      <div class="hero-grid">
+        <!-- Column 1: Identity, Bio, Toolkit, Contact -->
+        <div class="hero-identity">
+          <span class="hero-hello">HELLO, I'M</span>
+          <h1 class="hero-title" id="hero-name">MINH KHA</h1>
+          <p class="hero-role" id="hero-role">VIDEO EDITOR &amp; MOTION DESIGNER</p>
+          <p class="hero-bio" id="hero-bio">
+            Full-stack video editor and motion designer crafting high-impact brand films, event recaps, SaaS motion graphics, and fast-paced social short-form content.
+          </p>
+
+          <div class="hero-meta-group">
+            <span class="hero-micro-label">TOOLKIT</span>
+            <div class="toolkit-strip" id="hero-toolkit" aria-label="Core Toolkit"></div>
+          </div>
+
+          <div class="hero-meta-group">
+            <span class="hero-micro-label">CONTACT</span>
+            <div class="hero-contacts" id="hero-contacts" aria-label="Quick Contact Links"></div>
+          </div>
+        </div>
+
+        <!-- Column 2: Centered Cutout Portrait + Optical-Flare SVG Solar Eclipse Ring -->
+        <div class="hero-center-box">
+          <div class="eclipse-parallax" id="hero-eclipse-parallax" aria-hidden="true">
+            <div class="eclipse-halo" id="hero-eclipse">
+              <svg class="eclipse-svg" viewBox="0 0 560 560" role="presentation">
+                <defs>
+                  <!-- Deep Atmospheric Crimson Outer Bloom -->
+                  <radialGradient id="ec-outer-aura" cx="50%" cy="50%" r="50%">
+                    <stop offset="42%" stop-color="#050305" stop-opacity="0.72" />
+                    <stop offset="56%" stop-color="#E50914" stop-opacity="0.46" />
+                    <stop offset="68%" stop-color="#B8000F" stop-opacity="0.22" />
+                    <stop offset="82%" stop-color="#6E0008" stop-opacity="0.07" />
+                    <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+                  </radialGradient>
+
+                  <!-- Orbital Comet Gradient -->
+                  <linearGradient id="ec-comet-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
+                    <stop offset="45%" stop-color="#FF3B1F" stop-opacity="0.65" />
+                    <stop offset="82%" stop-color="#FFD4BE" stop-opacity="0.95" />
+                    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="1" />
+                  </linearGradient>
+
+                  <!-- Wide Optical Bloom Filter -->
+                  <filter id="ec-blur-wide" x="-40%" y="-40%" width="180%" height="180%">
+                    <feGaussianBlur stdDeviation="24" />
+                  </filter>
+
+                  <!-- Mid Scarlet Optical Bloom -->
+                  <filter id="ec-blur-mid" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur stdDeviation="8" />
+                  </filter>
+
+                  <!-- Tight Luminous Core Glow -->
+                  <filter id="ec-blur-tight" x="-20%" y="-20%" width="140%" height="140%">
+                    <feGaussianBlur stdDeviation="2.4" result="g" />
+                    <feMerge>
+                      <feMergeNode in="g" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                </defs>
+
+                <!-- Atmospheric Radial Aura -->
+                <circle cx="280" cy="280" r="272" fill="url(#ec-outer-aura)" class="ec-breath-layer" />
+
+                <!-- Dark Clean Contrast Core Behind Subject -->
+                <circle cx="280" cy="280" r="154" fill="rgba(5, 4, 6, 0.58)" />
+
+                <!-- Multi-Layer AE-Style Optical Ring Bloom -->
+                <g class="ec-breath-layer">
+                  <circle cx="280" cy="280" r="158" fill="none" stroke="#E50914" stroke-width="24" opacity="0.72" filter="url(#ec-blur-wide)" />
+                  <circle cx="280" cy="280" r="158" fill="none" stroke="#FF3B1F" stroke-width="8" opacity="0.88" filter="url(#ec-blur-mid)" />
+                </g>
+
+                <!-- Crisp Softly-Glowing White-Peach Rim (Exact Reference Look) -->
+                <circle cx="280" cy="280" r="158" fill="none" stroke="#FFEAE0" stroke-width="2.6" opacity="0.92" filter="url(#ec-blur-tight)" />
+
+                <!-- Rotating Orbital Light Comet (Clockwise) -->
+                <g class="ec-orbit-cw">
+                  <circle
+                    cx="280"
+                    cy="280"
+                    r="158"
+                    fill="none"
+                    stroke="url(#ec-comet-grad)"
+                    stroke-width="6"
+                    stroke-linecap="round"
+                    stroke-dasharray="190 820"
+                    filter="url(#ec-blur-mid)"
+                    opacity="0.95"
+                  />
+                  <circle
+                    cx="280"
+                    cy="280"
+                    r="158"
+                    fill="none"
+                    stroke="#FFFFFF"
+                    stroke-width="2.6"
+                    stroke-linecap="round"
+                    stroke-dasharray="78 932"
+                    filter="url(#ec-blur-tight)"
+                    opacity="0.95"
+                  />
+                </g>
+
+                <!-- Counter-Rotating Subtle Ember Shimmer -->
+                <g class="ec-orbit-ccw">
+                  <circle
+                    cx="280"
+                    cy="280"
+                    r="164"
+                    fill="none"
+                    stroke="#FF4D00"
+                    stroke-width="3.5"
+                    stroke-linecap="round"
+                    stroke-dasharray="130 920"
+                    filter="url(#ec-blur-mid)"
+                    opacity="0.58"
+                  />
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <div class="portrait-parallax" id="hero-portrait-parallax">
+            <img
+              class="hero-avatar-cutout"
+              id="hero-portrait"
+              src="assets/design/avatar-cutout.png"
+              alt="Nguyen Minh Kha — Video Editor &amp; Motion Designer"
+              width="649"
+              height="1150"
+              decoding="async"
+              fetchpriority="high"
+            >
+          </div>
+        </div>
+
+        <!-- Column 3: Right-Aligned Glowing Count-Up Stats -->
+        <aside class="hero-stats" aria-label="Career Highlights">
+          <div class="stat-item">
+            <span class="stat-value" data-target="50" data-suffix="+" data-decimals="0">0+</span>
+            <span class="stat-label">VIDEOS COMPLETED</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value" data-target="1" data-suffix="M+" data-decimals="1" data-final="1M+">0.0M+</span>
+            <span class="stat-label">TOTAL VIEWS</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value" data-target="2" data-suffix=" YEARS" data-decimals="0" data-final="2 YEARS">0 YEARS</span>
+            <span class="stat-label">EXPERIENCE</span>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       SELECTED WORK & NON-STICKY CATEGORY FILTER BAR
+       ===================================================================== -->
+  <section class="selected-work" id="selected-work" aria-labelledby="selected-work-heading">
+    <div class="filter-bar" aria-label="Portfolio Category Filters">
+      <div class="container filter-inner">
+        <div class="tabs-scroll">
+          <div class="category-tabs" id="category-tabs" role="tablist" aria-label="Filter projects by category"></div>
+        </div>
+        <button type="button" class="copy-link-btn" id="copy-link-btn" aria-live="polite">
+          <span class="copy-link-icon" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          </span>
+          <span id="copy-link-label">Copy Filter Link</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="container work-body">
+      <div class="work-header">
+        <h2 class="work-main-title gsap-title" id="selected-work-heading">
+          SELECTED WORK
+          <span class="title-spark" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z"/></svg>
+          </span>
+        </h2>
+      </div>
+
+      <main class="portfolio-main" id="portfolio-content" aria-live="polite"></main>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       ARCHIVE MOTION WALL — 3-ROW INFINITE FILMSTRIP (36+ CLIPS IN MOTION)
+       ===================================================================== -->
+  <section class="motion-wall-section" id="archive-wall" aria-labelledby="motion-wall-heading">
+    <div class="container motion-wall-header">
+      <div class="motion-wall-title-group">
+        <span class="motion-wall-kicker">BEYOND SELECTED WORK · 50+ DELIVERED EDITS</span>
+        <h2 class="motion-wall-title gsap-title" id="motion-wall-heading">ARCHIVE IN MOTION</h2>
+      </div>
+      <p class="motion-wall-sub">
+        A continuous live reel across commercial shoots, TikTok campaigns, lyric videos, UI animations, and campus productions.
+      </p>
+    </div>
+
+    <div class="motion-wall-stage" id="motion-wall-stage" aria-label="3D dynamic mixed-ratio motion collage of past video projects">
+      <div class="wall-3d-viewport" id="wall-3d-viewport">
+        <canvas class="wall-collage-canvas" id="wall-collage-canvas" aria-hidden="true"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       WORK EXPERIENCE & LIVE DANCING AUDIO WAVEFORM
+       ===================================================================== -->
+  <section class="experience-section" id="experience" aria-labelledby="experience-heading">
+    <div class="container experience-grid">
+      <div class="exp-left" id="exp-waveform-zone">
+        <h2 class="exp-heading gsap-title" id="experience-heading">WORK EXPERIENCE</h2>
+        <div class="waveform-stage">
+          <div class="waveform-glow-bg" aria-hidden="true"></div>
+          <canvas id="experience-waveform" class="waveform-canvas" aria-hidden="true"></canvas>
+        </div>
+      </div>
+
+      <div class="exp-timeline">
+        <div class="exp-line-track" aria-hidden="true">
+          <div class="exp-line-fill" id="exp-line-fill"></div>
+        </div>
+
+        <article class="exp-row">
+          <div class="exp-marker" aria-hidden="true">
+            <span class="exp-num">01</span>
+          </div>
+          <div class="exp-content">
+            <div class="exp-meta">
+              <h3 class="exp-org">VLU Communication Team <span class="exp-slash">/</span></h3>
+              <span class="exp-year">2024 – Present</span>
+              <p class="exp-role">Video Editor</p>
+            </div>
+            <div class="exp-desc-box">
+              <ul class="exp-bullets">
+                <li>Produced and delivered 50+ multi-format videos for official university channels.</li>
+                <li>Directed flagship Opening Ceremony, Graduation &amp; executive interview edits.</li>
+                <li>Maintained consistent visual pacing, custom motion graphics &amp; sound design.</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="exp-row">
+          <div class="exp-marker" aria-hidden="true">
+            <span class="exp-num">02</span>
+          </div>
+          <div class="exp-content">
+            <div class="exp-meta">
+              <h3 class="exp-org">CELEB Group <span class="exp-slash">/</span></h3>
+              <span class="exp-year">2026</span>
+              <p class="exp-role">Video Production &amp; Post-Production Intern (CL FILM)</p>
+            </div>
+            <div class="exp-desc-box">
+              <ul class="exp-bullets">
+                <li>Led lighting, cinematography &amp; full post-production for 10 vertical short films.</li>
+                <li>Spearheaded the <em>"Mười"</em> TikTok horror remake series from set to final export.</li>
+                <li>Crafted dark atmospheric DaVinci Resolve grading &amp; tension-driven horror SFX.</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="exp-row">
+          <div class="exp-marker" aria-hidden="true">
+            <span class="exp-num">03</span>
+          </div>
+          <div class="exp-content">
+            <div class="exp-meta">
+              <h3 class="exp-org">Vong Tay Do Event <span class="exp-slash">/</span></h3>
+              <span class="exp-year">2025</span>
+              <p class="exp-role">Head of Media Team</p>
+            </div>
+            <div class="exp-desc-box">
+              <ul class="exp-bullets">
+                <li>Managed production schedules, crew allocation &amp; campaign delivery timelines.</li>
+                <li>Supervised end-to-end editing quality across all Fanpage &amp; TikTok video releases.</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       CINEMATIC STUDIO FOOTER WITH ANIMATED EDITING DECK
+       ===================================================================== -->
+  <footer class="site-footer" id="contact">
+    <div class="footer-top-glow" aria-hidden="true"></div>
+    <div class="footer-spotlight" aria-hidden="true"></div>
+
+    <div class="container footer-inner">
+      <div class="footer-grid">
+        <div class="footer-left">
+          <h2 class="footer-title gsap-title">
+            READY TO CUT YOUR NEXT STORY?
+            <span class="footer-title-accent">LET'S WORK TOGETHER</span>
+          </h2>
+
+          <div class="footer-direct-info">
+            <a href="mailto:minhkha1397@gmail.com" class="footer-info-item">
+              <span class="info-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              </span>
+              <span>minhkha1397@gmail.com</span>
+            </a>
+            <a href="https://wa.me/84909365561" target="_blank" rel="noopener noreferrer" class="footer-info-item">
+              <span class="info-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              </span>
+              <span>+84 909 365 561</span>
+            </a>
+            <span class="footer-info-item">
+              <span class="info-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              </span>
+              <span id="footer-location">Ho Chi Minh City, Vietnam</span>
+            </span>
+          </div>
+
+          <div class="footer-contacts" id="footer-contacts" aria-label="Footer Contact Links"></div>
+        </div>
+
+        <!-- Animated Dark-Red NLE Editing Deck Graphic -->
+        <div class="footer-right">
+          <div class="studio-deck" aria-hidden="true">
+            <div class="deck-header">
+              <span class="deck-rec"><span class="rec-dot"></span> SEQUENCE_FINAL_4K.PRPROJ</span>
+              <span class="deck-tc" id="deck-timecode">00:01:24:18</span>
+            </div>
+            <div class="deck-monitor">
+              <span class="deck-monitor-kicker">POST-PRODUCTION PIPELINE</span>
+              <strong class="deck-monitor-title">LET'S WORK TOGETHER</strong>
+              <span class="deck-monitor-sub">CUT · COLOR · MOTION · SOUND</span>
+            </div>
+            <div class="deck-timeline">
+              <div class="deck-playhead"></div>
+              <div class="deck-track">
+                <span class="track-label">V2</span>
+                <div class="track-clips">
+                  <span class="clip clip-fx" style="left: 8%; width: 22%;">FX_TITLE</span>
+                  <span class="clip clip-fx" style="left: 44%; width: 30%;">MOTION_COMP</span>
+                </div>
+              </div>
+              <div class="deck-track">
+                <span class="track-label">V1</span>
+                <div class="track-clips">
+                  <span class="clip clip-vid" style="left: 0%; width: 34%;">A_ROLL_4K</span>
+                  <span class="clip clip-vid" style="left: 36%; width: 28%;">B_ROLL_SLOMO</span>
+                  <span class="clip clip-vid" style="left: 66%; width: 32%;">GRADE_REC709</span>
+                </div>
+              </div>
+              <div class="deck-track">
+                <span class="track-label">A1</span>
+                <div class="track-clips">
+                  <span class="clip clip-aud" style="left: 0%; width: 96%;">MASTER_SFX_SCORE.WAV</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top">
+            <span>BACK TO TOP</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><polyline points="5 12 12 5 19 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p class="footer-toolkit" id="footer-toolkit"></p>
+        <p class="footer-copy" id="footer-copy">&copy; 2026 Nguyen Minh Kha. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Full Video Lightbox Modal -->
+  <div id="video-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-dialog" id="modal-dialog">
+      <button type="button" class="modal-close" id="modal-close" aria-label="Close video modal">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+
+      <div class="modal-body">
+        <div class="modal-media-stage">
+          <div class="modal-player" id="modal-player"></div>
+        </div>
+
+        <aside class="modal-info">
+          <div class="modal-badges">
+            <span class="badge-flagship" id="modal-flagship" hidden>FLAGSHIP</span>
+            <span class="badge-category" id="modal-category"></span>
+            <span class="badge-platform" id="modal-platform"></span>
+          </div>
+
+          <h2 class="modal-title" id="modal-title"></h2>
+
+          <dl class="modal-specs">
+            <div class="spec-item">
+              <dt>Client</dt>
+              <dd id="modal-client"></dd>
+            </div>
+            <div class="spec-item">
+              <dt>Runtime</dt>
+              <dd id="modal-duration"></dd>
+            </div>
+            <div class="spec-item">
+              <dt>Format</dt>
+              <dd id="modal-aspect"></dd>
+            </div>
+          </dl>
+
+          <div class="modal-block">
+            <h3 class="modal-block-label">Role &amp; Craft</h3>
+            <p class="modal-role" id="modal-role"></p>
+          </div>
+
+          <div class="modal-block">
+            <h3 class="modal-block-label">Software &amp; Pipeline</h3>
+            <div class="modal-tools" id="modal-tools"></div>
+          </div>
+
+          <div class="modal-block">
+            <h3 class="modal-block-label">Overview</h3>
+            <p class="modal-description" id="modal-description"></p>
+          </div>
+
+          <div class="modal-actions">
+            <a id="modal-external-link" class="btn-external sheen-btn" href="#" target="_blank" rel="noopener noreferrer">
+              Watch on YouTube ↗
+            </a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="data/projects.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
