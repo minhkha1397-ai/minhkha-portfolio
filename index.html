@@ -41,10 +41,15 @@
         <span class="brand-sub">PORTFOLIO</span>
       </a>
       <nav class="header-nav" aria-label="Primary Navigation">
-        <a href="#selected-work" class="nav-link">Selected Work</a>
-        <a href="#experience" class="nav-link">Experience</a>
-        <a href="#contact" class="nav-link">Contact</a>
-        <a id="header-cta" href="mailto:minhkha1397@gmail.com" class="btn-cta-sm sheen-btn">Let's Talk</a>
+        <a href="#selected-work" class="nav-link" data-i18n="nav.work">Selected Work</a>
+        <a href="#experience" class="nav-link" data-i18n="nav.experience">Experience</a>
+        <a href="#contact" class="nav-link" data-i18n="nav.contact">Contact</a>
+        <a id="header-cta" href="mailto:minhkha1397@gmail.com" class="btn-cta-sm sheen-btn" data-i18n="nav.cta">Let's Talk</a>
+        <div class="lang-switcher" id="lang-switcher" data-lang-active="en" role="group" aria-label="Language switcher">
+          <span class="lang-thumb" aria-hidden="true"></span>
+          <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" data-lang="vi" aria-pressed="false">VN</button>
+        </div>
       </nav>
     </div>
   </header>
@@ -141,7 +146,7 @@
       <div class="hero-grid">
         <!-- Column 1: Identity, Bio, Toolkit, Contact -->
         <div class="hero-identity">
-          <span class="hero-hello">HELLO, I'M</span>
+          <span class="hero-hello" data-i18n="hero.hello">HELLO, I'M</span>
           <h1 class="hero-title" id="hero-name">MINH KHA</h1>
           <p class="hero-role" id="hero-role">VIDEO EDITOR &amp; MOTION DESIGNER</p>
           <p class="hero-bio" id="hero-bio">
@@ -149,12 +154,12 @@
           </p>
 
           <div class="hero-meta-group">
-            <span class="hero-micro-label">TOOLKIT</span>
+            <span class="hero-micro-label" data-i18n="hero.toolkitLabel">TOOLKIT</span>
             <div class="toolkit-strip" id="hero-toolkit" aria-label="Core Toolkit"></div>
           </div>
 
           <div class="hero-meta-group">
-            <span class="hero-micro-label">CONTACT</span>
+            <span class="hero-micro-label" data-i18n="hero.contactLabel">CONTACT</span>
             <div class="hero-contacts" id="hero-contacts" aria-label="Quick Contact Links"></div>
           </div>
         </div>
@@ -282,15 +287,15 @@
         <aside class="hero-stats" aria-label="Career Highlights">
           <div class="stat-item">
             <span class="stat-value" data-target="50" data-suffix="+" data-decimals="0">0+</span>
-            <span class="stat-label">VIDEOS COMPLETED</span>
+            <span class="stat-label" data-i18n="stats.videos">VIDEOS COMPLETED</span>
           </div>
           <div class="stat-item">
             <span class="stat-value" data-target="1" data-suffix="M+" data-decimals="1" data-final="1M+">0.0M+</span>
-            <span class="stat-label">TOTAL VIEWS</span>
+            <span class="stat-label" data-i18n="stats.views">TOTAL VIEWS</span>
           </div>
           <div class="stat-item">
-            <span class="stat-value" data-target="2" data-suffix=" YEARS" data-decimals="0" data-final="2 YEARS">0 YEARS</span>
-            <span class="stat-label">EXPERIENCE</span>
+            <span class="stat-value" id="stat-years" data-target="2" data-suffix=" YEARS" data-decimals="0" data-final="2 YEARS">0 YEARS</span>
+            <span class="stat-label" data-i18n="stats.experience">EXPERIENCE</span>
           </div>
         </aside>
       </div>
@@ -318,7 +323,7 @@
     <div class="container work-body">
       <div class="work-header">
         <h2 class="work-main-title gsap-title" id="selected-work-heading">
-          SELECTED WORK
+          <span data-i18n="work.heading">SELECTED WORK</span>
           <span class="title-spark" aria-hidden="true">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z"/></svg>
           </span>
@@ -335,10 +340,10 @@
   <section class="motion-wall-section" id="archive-wall" aria-labelledby="motion-wall-heading">
     <div class="container motion-wall-header">
       <div class="motion-wall-title-group">
-        <span class="motion-wall-kicker">BEYOND SELECTED WORK · 50+ DELIVERED EDITS</span>
-        <h2 class="motion-wall-title gsap-title" id="motion-wall-heading">ARCHIVE IN MOTION</h2>
+        <span class="motion-wall-kicker" data-i18n="wall.kicker">BEYOND SELECTED WORK · 50+ DELIVERED EDITS</span>
+        <h2 class="motion-wall-title gsap-title" id="motion-wall-heading" data-i18n="wall.heading">ARCHIVE IN MOTION</h2>
       </div>
-      <p class="motion-wall-sub">
+      <p class="motion-wall-sub" data-i18n="wall.sub">
         A continuous live reel across commercial shoots, TikTok campaigns, lyric videos, UI animations, and campus productions.
       </p>
     </div>
@@ -356,7 +361,7 @@
   <section class="experience-section" id="experience" aria-labelledby="experience-heading">
     <div class="container experience-grid">
       <div class="exp-left" id="exp-waveform-zone">
-        <h2 class="exp-heading gsap-title" id="experience-heading">WORK EXPERIENCE</h2>
+        <h2 class="exp-heading gsap-title" id="experience-heading" data-i18n="exp.heading">WORK EXPERIENCE</h2>
         <div class="waveform-stage">
           <div class="waveform-glow-bg" aria-hidden="true"></div>
           <canvas id="experience-waveform" class="waveform-canvas" aria-hidden="true"></canvas>
@@ -374,15 +379,15 @@
           </div>
           <div class="exp-content">
             <div class="exp-meta">
-              <h3 class="exp-org">VLU Communication Team <span class="exp-slash">/</span></h3>
-              <span class="exp-year">2024 – Present</span>
-              <p class="exp-role">Video Editor</p>
+              <h3 class="exp-org"><span data-i18n="exp.01.org">VLU Communication Team</span> <span class="exp-slash">/</span></h3>
+              <span class="exp-year" data-i18n="exp.01.year">2024 – Present</span>
+              <p class="exp-role" data-i18n="exp.01.role">Video Editor</p>
             </div>
             <div class="exp-desc-box">
               <ul class="exp-bullets">
-                <li>Produced and delivered 50+ multi-format videos for official university channels.</li>
-                <li>Directed flagship Opening Ceremony, Graduation &amp; executive interview edits.</li>
-                <li>Maintained consistent visual pacing, custom motion graphics &amp; sound design.</li>
+                <li data-i18n="exp.01.b1">Produced and delivered 50+ multi-format videos for official university channels.</li>
+                <li data-i18n="exp.01.b2">Directed flagship Opening Ceremony, Graduation &amp; executive interview edits.</li>
+                <li data-i18n="exp.01.b3">Maintained consistent visual pacing, custom motion graphics &amp; sound design.</li>
               </ul>
             </div>
           </div>
@@ -394,15 +399,15 @@
           </div>
           <div class="exp-content">
             <div class="exp-meta">
-              <h3 class="exp-org">CELEB Group <span class="exp-slash">/</span></h3>
-              <span class="exp-year">2026</span>
-              <p class="exp-role">Video Production &amp; Post-Production Intern (CL FILM)</p>
+              <h3 class="exp-org"><span data-i18n="exp.02.org">CELEB Group</span> <span class="exp-slash">/</span></h3>
+              <span class="exp-year" data-i18n="exp.02.year">2026</span>
+              <p class="exp-role" data-i18n="exp.02.role">Video Production &amp; Post-Production Intern (CL FILM)</p>
             </div>
             <div class="exp-desc-box">
               <ul class="exp-bullets">
-                <li>Led lighting, cinematography &amp; full post-production for 10 vertical short films.</li>
-                <li>Spearheaded the <em>"Mười"</em> TikTok horror remake series from set to final export.</li>
-                <li>Crafted dark atmospheric DaVinci Resolve grading &amp; tension-driven horror SFX.</li>
+                <li data-i18n="exp.02.b1">Led lighting, cinematography &amp; full post-production for 10 vertical short films.</li>
+                <li data-i18n-html="exp.02.b2">Spearheaded the <em>"Mười"</em> TikTok horror remake series from set to final export.</li>
+                <li data-i18n="exp.02.b3">Crafted dark atmospheric DaVinci Resolve grading &amp; tension-driven horror SFX.</li>
               </ul>
             </div>
           </div>
@@ -414,14 +419,14 @@
           </div>
           <div class="exp-content">
             <div class="exp-meta">
-              <h3 class="exp-org">Vong Tay Do Event <span class="exp-slash">/</span></h3>
-              <span class="exp-year">2025</span>
-              <p class="exp-role">Head of Media Team</p>
+              <h3 class="exp-org"><span data-i18n="exp.03.org">Vong Tay Do Event</span> <span class="exp-slash">/</span></h3>
+              <span class="exp-year" data-i18n="exp.03.year">2025</span>
+              <p class="exp-role" data-i18n="exp.03.role">Head of Media Team</p>
             </div>
             <div class="exp-desc-box">
               <ul class="exp-bullets">
-                <li>Managed production schedules, crew allocation &amp; campaign delivery timelines.</li>
-                <li>Supervised end-to-end editing quality across all Fanpage &amp; TikTok video releases.</li>
+                <li data-i18n="exp.03.b1">Managed production schedules, crew allocation &amp; campaign delivery timelines.</li>
+                <li data-i18n="exp.03.b2">Supervised end-to-end editing quality across all Fanpage &amp; TikTok video releases.</li>
               </ul>
             </div>
           </div>
@@ -441,8 +446,8 @@
       <div class="footer-grid">
         <div class="footer-left">
           <h2 class="footer-title gsap-title">
-            READY TO CUT YOUR NEXT STORY?
-            <span class="footer-title-accent">LET'S WORK TOGETHER</span>
+            <span data-i18n="footer.title1">READY TO CUT YOUR NEXT STORY?</span>
+            <span class="footer-title-accent" data-i18n="footer.title2">LET'S WORK TOGETHER</span>
           </h2>
 
           <div class="footer-direct-info">
@@ -477,9 +482,9 @@
               <span class="deck-tc" id="deck-timecode">00:01:24:18</span>
             </div>
             <div class="deck-monitor">
-              <span class="deck-monitor-kicker">POST-PRODUCTION PIPELINE</span>
-              <strong class="deck-monitor-title">LET'S WORK TOGETHER</strong>
-              <span class="deck-monitor-sub">CUT · COLOR · MOTION · SOUND</span>
+              <span class="deck-monitor-kicker" data-i18n="deck.kicker">POST-PRODUCTION PIPELINE</span>
+              <strong class="deck-monitor-title" data-i18n="deck.title">LET'S WORK TOGETHER</strong>
+              <span class="deck-monitor-sub" data-i18n="deck.sub">CUT · COLOR · MOTION · SOUND</span>
             </div>
             <div class="deck-timeline">
               <div class="deck-playhead"></div>
@@ -508,7 +513,7 @@
           </div>
 
           <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top">
-            <span>BACK TO TOP</span>
+            <span data-i18n="footer.backToTop">BACK TO TOP</span>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><polyline points="5 12 12 5 19 12"/></svg>
           </button>
         </div>
@@ -536,7 +541,7 @@
 
         <aside class="modal-info">
           <div class="modal-badges">
-            <span class="badge-flagship" id="modal-flagship" hidden>FLAGSHIP</span>
+            <span class="badge-flagship" id="modal-flagship" data-i18n="badge.flagship" hidden>FLAGSHIP</span>
             <span class="badge-category" id="modal-category"></span>
             <span class="badge-platform" id="modal-platform"></span>
           </div>
@@ -545,31 +550,31 @@
 
           <dl class="modal-specs">
             <div class="spec-item">
-              <dt>Client</dt>
+              <dt data-i18n="modal.client">Client</dt>
               <dd id="modal-client"></dd>
             </div>
             <div class="spec-item">
-              <dt>Runtime</dt>
+              <dt data-i18n="modal.runtime">Runtime</dt>
               <dd id="modal-duration"></dd>
             </div>
             <div class="spec-item">
-              <dt>Format</dt>
+              <dt data-i18n="modal.format">Format</dt>
               <dd id="modal-aspect"></dd>
             </div>
           </dl>
 
           <div class="modal-block">
-            <h3 class="modal-block-label">Role &amp; Craft</h3>
+            <h3 class="modal-block-label" data-i18n="modal.role">Role &amp; Craft</h3>
             <p class="modal-role" id="modal-role"></p>
           </div>
 
           <div class="modal-block">
-            <h3 class="modal-block-label">Software &amp; Pipeline</h3>
+            <h3 class="modal-block-label" data-i18n="modal.tools">Software &amp; Pipeline</h3>
             <div class="modal-tools" id="modal-tools"></div>
           </div>
 
           <div class="modal-block">
-            <h3 class="modal-block-label">Overview</h3>
+            <h3 class="modal-block-label" data-i18n="modal.overview">Overview</h3>
             <p class="modal-description" id="modal-description"></p>
           </div>
 

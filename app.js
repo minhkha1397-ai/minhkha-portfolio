@@ -11,6 +11,296 @@
     long: "Long-Form"
   };
 
+  const VALID_LANGS = ["en", "vi"];
+  let currentLang = "en";
+  let statsAnimDone = false;
+  let openModalProjectId = null;
+
+  const I18N = {
+    en: {
+      pageTitle: "MINH KHA — Video Editor & Motion Designer",
+      "nav.work": "Selected Work",
+      "nav.experience": "Experience",
+      "nav.contact": "Contact",
+      "nav.cta": "Let's Talk",
+      "hero.hello": "HELLO, I'M",
+      "hero.availability": "Available for Freelance & Full-Time Projects",
+      "hero.role": "VIDEO EDITOR & MOTION DESIGNER",
+      "hero.bio": "Full-stack video editor and motion designer crafting high-impact brand films, event recaps, SaaS motion graphics, and fast-paced social short-form content. End-to-end post-production across editing, pacing, color grading, motion graphics, and sound design.",
+      "hero.toolkitLabel": "TOOLKIT",
+      "hero.contactLabel": "CONTACT",
+      "stats.videos": "VIDEOS COMPLETED",
+      "stats.views": "TOTAL VIEWS",
+      "stats.experience": "EXPERIENCE",
+      "stats.yearSingular": " YEAR",
+      "stats.yearPlural": " YEARS",
+      "stats.yearsFinal": "2 YEARS",
+      "tabs.all": "All Work",
+      "tabs.short": "Short-Form",
+      "tabs.motion": "Motion & SaaS",
+      "tabs.long": "Long-Form",
+      "copy.default": "Copy Filter Link",
+      "copy.copied": "Link Copied!",
+      "work.heading": "SELECTED WORK",
+      "work.flagship": "Flagship Highlight",
+      "work.centerpiece": "Centerpiece",
+      "work.featured": "Featured",
+      "work.landscape": "Landscape Films & Motion",
+      "work.long": "Long-Form Productions",
+      "work.motion": "Motion & SaaS Design",
+      "work.vertical": "Vertical & Short-Form",
+      "work.projectsSuffix": "Projects",
+      "work.watchFull": "Watch Full Film",
+      "badge.flagship": "FLAGSHIP",
+      "badge.preview": "PREVIEW",
+      "cat.short": "Short-Form",
+      "cat.motion": "Motion & SaaS",
+      "cat.long": "Long-Form",
+      "wall.kicker": "BEYOND SELECTED WORK · 50+ DELIVERED EDITS",
+      "wall.heading": "ARCHIVE IN MOTION",
+      "wall.sub": "A continuous live reel across commercial shoots, TikTok campaigns, lyric videos, UI animations, and campus productions.",
+      "exp.heading": "WORK EXPERIENCE",
+      "exp.01.org": "VLU Communication Team",
+      "exp.01.year": "2024 – Present",
+      "exp.01.role": "Video Editor",
+      "exp.01.b1": "Produced and delivered 50+ multi-format videos for official university channels.",
+      "exp.01.b2": "Directed flagship Opening Ceremony, Graduation & executive interview edits.",
+      "exp.01.b3": "Maintained consistent visual pacing, custom motion graphics & sound design.",
+      "exp.02.org": "CELEB Group",
+      "exp.02.year": "2026",
+      "exp.02.role": "Video Production & Post-Production Intern (CL FILM)",
+      "exp.02.b1": "Led lighting, cinematography & full post-production for 10 vertical short films.",
+      "exp.02.b2": 'Spearheaded the <em>"Mười"</em> TikTok horror remake series from set to final export.',
+      "exp.02.b3": "Crafted dark atmospheric DaVinci Resolve grading & tension-driven horror SFX.",
+      "exp.03.org": "Vong Tay Do Event",
+      "exp.03.year": "2025",
+      "exp.03.role": "Head of Media Team",
+      "exp.03.b1": "Managed production schedules, crew allocation & campaign delivery timelines.",
+      "exp.03.b2": "Supervised end-to-end editing quality across all Fanpage & TikTok video releases.",
+      "footer.title1": "READY TO CUT YOUR NEXT STORY?",
+      "footer.title2": "LET'S WORK TOGETHER",
+      "footer.location": "Ho Chi Minh City, Vietnam",
+      "footer.pipelinePrefix": "Core Pipeline:",
+      "footer.copy": "© {year} Nguyen Minh Kha. All rights reserved.",
+      "footer.backToTop": "BACK TO TOP",
+      "deck.kicker": "POST-PRODUCTION PIPELINE",
+      "deck.title": "LET'S WORK TOGETHER",
+      "deck.sub": "CUT · COLOR · MOTION · SOUND",
+      "modal.client": "Client",
+      "modal.runtime": "Runtime",
+      "modal.format": "Format",
+      "modal.aspectVertical": "9:16 (Vertical)",
+      "modal.aspectLandscape": "16:9 (Landscape)",
+      "modal.role": "Role & Craft",
+      "modal.tools": "Software & Pipeline",
+      "modal.overview": "Overview",
+      "modal.watchYoutube": "Watch on YouTube ↗",
+      "modal.watchVimeo": "Watch on Vimeo ↗",
+      "modal.openTiktok": "Open on TikTok ↗",
+      "modal.openExternal": "Open Video Link ↗"
+    },
+    vi: {
+      pageTitle: "MINH KHA — Video Editor & Motion Designer",
+      "nav.work": "Dự án",
+      "nav.experience": "Kinh nghiệm",
+      "nav.contact": "Liên hệ",
+      "nav.cta": "Kết nối ngay",
+      "hero.hello": "CHÀO BẠN, MÌNH LÀ",
+      "hero.availability": "Đang mở lịch nhận dự án Freelance & Full-Time",
+      "hero.role": "VIDEO EDITOR & MOTION DESIGNER",
+      "hero.bio": "Mình là Video Editor & Motion Designer, trực tiếp đứng sau toàn bộ khâu hậu kỳ — từ phim thương hiệu, recap sự kiện, đồ họa SaaS cho tới video ngắn bắt nhịp nhanh. Lo trọn gói từ dựng phim, chỉnh màu, motion graphics đến âm thanh để mỗi khung hình đều trọn vẹn cảm xúc.",
+      "hero.toolkitLabel": "PHẦN MỀM",
+      "hero.contactLabel": "LIÊN HỆ",
+      "stats.videos": "VIDEO ĐÃ THỰC HIỆN",
+      "stats.views": "TỔNG LƯỢT XEM",
+      "stats.experience": "KINH NGHIỆM",
+      "stats.yearSingular": " NĂM",
+      "stats.yearPlural": " NĂM",
+      "stats.yearsFinal": "2 NĂM",
+      "tabs.all": "Tất cả",
+      "tabs.short": "Video ngắn",
+      "tabs.motion": "Motion & SaaS",
+      "tabs.long": "Video dài",
+      "copy.default": "Sao chép link mục này",
+      "copy.copied": "Đã chép link!",
+      "work.heading": "DỰ ÁN TIÊU BIỂU",
+      "work.flagship": "Tác phẩm tâm điểm",
+      "work.centerpiece": "Tâm điểm",
+      "work.featured": "Nổi bật",
+      "work.landscape": "Phim Ngang & Motion",
+      "work.long": "Sản phẩm Video Dài",
+      "work.motion": "Đồ họa Motion & SaaS",
+      "work.vertical": "Video Dọc & Short-Form",
+      "work.projectsSuffix": "Dự án",
+      "work.watchFull": "Xem trọn vẹn",
+      "badge.flagship": "TÂM ĐIỂM",
+      "badge.preview": "XEM NHANH",
+      "cat.short": "Video ngắn",
+      "cat.motion": "Motion & SaaS",
+      "cat.long": "Video dài",
+      "wall.kicker": "KHÔNG CHỈ DỪNG LẠI Ở ĐÓ · HƠN 50 SẢN PHẨM THỰC CHIẾN",
+      "wall.heading": "NHỊP DỰNG QUA TỪNG DỰ ÁN",
+      "wall.sub": "Một vòng nhìn nhanh qua hàng loạt dự án mình từng thực hiện — từ TVC nhãn hàng, clip TikTok, lyric video, UI animation cho đến các sự kiện lớn tại trường đại học.",
+      "exp.heading": "KINH NGHIỆM LÀM VIỆC",
+      "exp.01.org": "Ban Truyền thông ĐH Văn Lang",
+      "exp.01.year": "2024 – Hiện tại",
+      "exp.01.role": "Video Editor",
+      "exp.01.b1": "Dựng và bàn giao hơn 50 video đa thể loại cho các kênh truyền thông chính thức của trường.",
+      "exp.01.b2": "Đứng hậu kỳ chính cho các phim sự kiện trọng điểm như Lễ Khai giảng, Lễ Tốt nghiệp và phỏng vấn lãnh đạo.",
+      "exp.01.b3": "Giữ trọn chất lượng hình ảnh đồng bộ qua nhịp cắt gọn, motion graphics riêng và âm thanh có chiều sâu.",
+      "exp.02.org": "CELEB Group",
+      "exp.02.year": "2026",
+      "exp.02.role": "Thực tập sinh Sản xuất & Hậu kỳ (CL FILM)",
+      "exp.02.b1": "Đảm nhận ánh sáng tại set và lo trọn khâu hậu kỳ cho 10 tập phim ngắn dọc phát hành trên TikTok.",
+      "exp.02.b2": 'Đồng hành xuyên suốt series phim kinh dị remake <em>"Mười"</em> từ lúc bấm máy đến bản dựng hoàn chỉnh.',
+      "exp.02.b3": "Kéo màu tông tối ma mị trên DaVinci Resolve và thiết kế âm thanh tạo không khí rợn người.",
+      "exp.03.org": "Sự kiện Vòng Tay Đỏ",
+      "exp.03.year": "2025",
+      "exp.03.role": "Trưởng ban Media",
+      "exp.03.b1": "Điều phối lịch quay dựng, phân chia đầu việc cho team và giữ đúng tiến độ xuyên suốt chiến dịch.",
+      "exp.03.b2": "Kiểm duyệt chất lượng từng video trước khi lên sóng trên Fanpage và TikTok.",
+      "footer.title1": "BẠN ĐÃ SẴN SÀNG CHO DỰ ÁN TIẾP THEO?",
+      "footer.title2": "HÃY HỢP TÁC CÙNG NHAU",
+      "footer.location": "TP. Hồ Chí Minh, Việt Nam",
+      "footer.pipelinePrefix": "Phần mềm chính:",
+      "footer.copy": "© {year} Nguyễn Minh Kha.",
+      "footer.backToTop": "LÊN ĐẦU TRANG",
+      "deck.kicker": "QUY TRÌNH HẬU KỲ TRỌN GÓI",
+      "deck.title": "KỂ CÂU CHUYỆN CỦA BẠN",
+      "deck.sub": "DỰNG PHIM · CHỈNH MÀU · MOTION · ÂM THANH",
+      "modal.client": "Khách hàng",
+      "modal.runtime": "Thời lượng",
+      "modal.format": "Khung hình",
+      "modal.aspectVertical": "9:16 (Dọc)",
+      "modal.aspectLandscape": "16:9 (Ngang)",
+      "modal.role": "Vai trò đảm nhận",
+      "modal.tools": "Phần mềm sử dụng",
+      "modal.overview": "Câu chuyện dự án",
+      "modal.watchYoutube": "Xem trên YouTube ↗",
+      "modal.watchVimeo": "Xem trên Vimeo ↗",
+      "modal.openTiktok": "Xem trên TikTok ↗",
+      "modal.openExternal": "Mở link video ↗"
+    }
+  };
+
+  // Built-in Vietnamese translations for known projects (overridden automatically if data/projects.js defines *_vi fields)
+  const PROJECT_VI_FALLBACK = {
+    "01": {
+      title: "Recap Ngày hội Di sản Văn hóa Việt Nam",
+      client: "Trường Đại học Văn Lang",
+      role: "Video Editor trọn gói (Dựng phim, Nhịp dựng, Chỉnh màu, Âm thanh)",
+      description: "Thước phim recap sự kiện tôn vinh di sản văn hóa Việt Nam tại Đại học Văn Lang — kết hợp những cú chuyển cảnh mượt theo nhạc, bảng màu ấm áp và bầu không khí giàu cảm xúc."
+    },
+    "02": {
+      title: "Recap Tổng kết Đội ngũ Cộng tác viên Sinh viên",
+      client: "Trường Đại học Văn Lang",
+      role: "Video Editor trọn gói (Dựng phim, Motion Graphics, Chỉnh màu, Âm thanh)",
+      description: "Nhìn lại hành trình một năm rực rỡ của đội ngũ Cộng tác viên Tuyển sinh & Truyền thông Đại học Văn Lang, đan xen đồ họa số liệu sinh động cùng những khoảnh khắc đáng nhớ."
+    },
+    "03": {
+      title: "Sinh viên Luật giải mã Phiên tòa giả định",
+      client: "Khoa Luật — Trường Đại học Văn Lang",
+      role: "Video Editor trọn gói (Dựng phim, Đồ họa chữ, Chỉnh màu, Âm thanh)",
+      description: "Phóng sự ghi lại không khí tranh tụng đầy kịch tính tại Phiên tòa giả định của sinh viên Khoa Luật, dựng gãy gọn kèm phụ đề rõ nét và âm thanh phỏng vấn trong trẻo."
+    },
+    "04": {
+      title: "Những Khoảnh Khắc Lắng Đọng — Lễ Tốt Nghiệp",
+      client: "Trường Đại học Văn Lang",
+      role: "Video Editor trọn gói (Dựng phim, Kể chuyện cảm xúc, Chỉnh màu, Âm thanh)",
+      description: "Đoạn phim dọc ghi lại những khoảnh khắc vỡ òa, xúc động nhất của tân cử nhân cùng gia đình trong ngày Lễ Tốt nghiệp tại Đại học Văn Lang — nhẹ nhàng, giàu cảm xúc với nhịp cắt tinh tế và âm nhạc sâu lắng."
+    },
+    "05": {
+      title: "Google Stitch — Phim Motion Concept SaaS",
+      client: "Dự án cá nhân (Spec Work cho Google Stitch)",
+      role: "Motion Designer & Video Editor (Animation UI, Kinetic Text, Sound Design)",
+      description: "Video giới thiệu sản phẩm mang tinh thần công nghệ hiện đại dành cho Google Stitch, tập trung vào chuyển động giao diện mượt mà, nhịp cắt dứt khoát và hiệu ứng âm thanh bắt tai."
+    },
+    "06": {
+      title: "Ra mắt Sản phẩm SaaS — Video Motion Concept",
+      client: "Dự án cá nhân (Thương hiệu SaaS Concept)",
+      role: "Motion Designer & Video Editor (Motion Graphics, 2.5D/3D, Sound Design)",
+      description: "Sản phẩm quảng bá ra mắt thương hiệu SaaS tự xây dựng, làm nổi bật trải nghiệm người dùng bằng đồ họa chuyển động sắc nét, hiệu ứng ánh sáng tinh tế và nhịp dựng dứt khoát."
+    },
+    "07": {
+      title: '"Đảo Hoa Hậu" — Teaser Chính thức (Mai Bảo Vinh)',
+      client: "Mai Bảo Vinh (KOL)",
+      role: "Video Editor trọn gói (Dựng phim, Nhịp cắt nhanh, Chỉnh màu, SFX)",
+      description: "Teaser dọc chính thức cho dự án của Mai Bảo Vinh — kéo sự chú ý ngay trong 3 giây đầu nhờ nhịp dựng dồn dập, chuyển cảnh mượt và âm thanh đẩy cao trào."
+    },
+    "08": {
+      title: "Khóa 32 — Mỗi Sắc Màu, Một Hành Trình Rực Rỡ (Lễ Khai giảng)",
+      client: "Trường Đại học Văn Lang",
+      role: "Video Editor chính (Dựng phim, Kể chuyện, Motion Graphics, Chỉnh màu, Âm thanh)",
+      description: "Phim tâm điểm chiếu trực tiếp trên màn hình lớn Lễ Khai giảng Khóa 32 Đại học Văn Lang. Đan cài câu chuyện của tân sinh viên đa ngành thành một bản hòa ca điện ảnh đầy năng lượng và cảm xúc."
+    },
+    "09": {
+      title: "Recap Lễ Tốt nghiệp (Ca 8)",
+      client: "Trường Đại học Văn Lang",
+      role: "Video Editor trọn gói (Dựng phim, Kể chuyện cảm xúc, Chỉnh màu, Âm thanh)",
+      description: "Lưu giữ trọn vẹn những nụ cười, giọt nước mắt và khoảnh khắc tự hào của tân cử nhân cùng gia đình tại Lễ Tốt nghiệp Ca 8 qua nhịp dựng lắng đọng và âm nhạc giàu cảm xúc."
+    },
+    "10": {
+      title: "Jørgen Vig Knudstorp (Cựu CEO LEGO) — Phóng sự Phỏng vấn",
+      client: "Trường Đại học Văn Lang",
+      role: "Video Editor trọn gói (Dựng phỏng vấn, B-Roll, Motion Title, Âm thanh)",
+      description: "Phóng sự chào đón và trò chuyện cùng ông Jørgen Vig Knudstorp (Cựu CEO Tập đoàn LEGO) tại Đại học Văn Lang, kết hợp nhịp nhàng giữa chia sẻ truyền cảm hứng, B-roll sống động và đồ họa tiêu đề chuẩn quốc tế."
+    },
+    "11": {
+      title: '"Mười" — Phim Ngắn Kinh Dị Dọc (Tập 1)',
+      client: "CL FILM (Celeb Group)",
+      role: "Thực tập sinh Sản xuất & Hậu kỳ (Ánh sáng tại set, Dựng phim, Chỉnh màu DaVinci Resolve, Âm thanh kinh dị)",
+      description: "Tập mở màn của series phim ngắn kinh dị dọc lấy cảm hứng từ truyền thuyết Ma Mười sản xuất cho CL FILM trên TikTok. Tạo bầu không khí rợn người nhờ ánh sáng tương phản, bảng màu tối ma mị kéo trên DaVinci Resolve và thiết kế âm thanh đẩy cao trào nghẹt thở."
+    },
+    "12": {
+      title: '"Mười" — Phim Ngắn Kinh Dị Dọc (Teaser Chính Thức)',
+      client: "CL FILM (Celeb Group)",
+      role: "Thực tập sinh Sản xuất & Hậu kỳ (Ánh sáng tại set, Dựng nhịp nhanh, Chỉnh màu, SFX kinh dị)",
+      description: "Teaser chính thức mở màn cho series phim kinh dị remake 'Mười' của CL FILM trên TikTok. Dựng dồn dập kết hợp nhá hàng từng khung hình ám ảnh, hiệu ứng âm thanh tạo giật mình và màu sắc điện ảnh u tối để kéo tò mò ngay từ giây đầu."
+    },
+    "13": {
+      title: "Open Day — Vlog Góc Nhìn Thứ Nhất (POV) Tốc Độ Cao",
+      client: "Trường Đại học Văn Lang",
+      role: "Video Editor trọn gói (Dựng phim, Chỉnh màu, Motion Graphics, Thiết kế âm thanh)",
+      description: "Vlog góc nhìn thứ nhất (POV) tràn đầy năng lượng tái hiện không khí sôi động ngày hội Open Day tại Đại học Văn Lang. Cuốn hút với những cú cắt nhanh dứt khoát, hiệu ứng âm thanh bắt tai và nhịp dựng gọn gàng đúng gu xem video ngắn của Gen Z."
+    },
+    "14": {
+      title: "TRESemmé × Tun Phạm — Video Quảng cáo Ngắn",
+      client: "TRESemmé × Tun Phạm (KOL 3M+ Followers)",
+      role: "Video Editor trọn gói (Dựng phim, Nhịp dựng, Chỉnh màu, Motion Graphics, Âm thanh)",
+      description: "Video quảng cáo ngắn kết hợp cùng Tun Phạm (hơn 3 triệu người theo dõi) cho nhãn hàng TRESemmé — giữ chân người xem từ giây đầu với màu sắc quảng cáo trong trẻo và nhịp cắt gọn gàng chuẩn TikTok/Shorts."
+    },
+    "15": {
+      title: "Unicorn Gaming — Giới thiệu Khu Thi đấu & Dàn Máy Khủng",
+      client: "Unicorn Gaming",
+      role: "Video Editor trọn gói (Speed Ramp, Kinetic Typography, Chỉnh màu, Sound Design)",
+      description: "Video dọc tốc độ cao phô diễn không gian thi đấu và dàn PC cấu hình khủng tại Unicorn Gaming, nổi bật với cú giật tốc độ (speed ramp), chữ động bắt mắt và từng nhát cắt khớp trọn nhịp bass."
+    }
+  };
+
+  function t(key) {
+    return (I18N[currentLang] && I18N[currentLang][key]) || (I18N.en && I18N.en[key]) || key;
+  }
+
+  function getLocalizedProject(project) {
+    if (currentLang !== "vi") {
+      return {
+        title: project.title,
+        client: project.client,
+        role: project.role,
+        description: project.description
+      };
+    }
+    const fb = PROJECT_VI_FALLBACK[String(project.id)] || {};
+    return {
+      title: project.title_vi || fb.title || project.title,
+      client: project.client_vi || fb.client || project.client,
+      role: project.role_vi || fb.role || project.role,
+      description: project.description_vi || fb.description || project.description
+    };
+  }
+
+
+
   // Store encoded preview URLs in memory so IDM never grabs them on initial load
   const PREVIEW_URL_MAP = new Map();
 
@@ -24,6 +314,8 @@
     cursorGlow: document.getElementById("cursor-glow"),
     headerBrand: document.getElementById("header-brand"),
     headerCta: document.getElementById("header-cta"),
+    langSwitcher: document.getElementById("lang-switcher"),
+    statYears: document.getElementById("stat-years"),
     heroWatermark: document.getElementById("hero-watermark"),
     heroEclipseParallax: document.getElementById("hero-eclipse-parallax"),
     heroEclipse: document.getElementById("hero-eclipse"),
@@ -566,9 +858,20 @@
     }
   }
 
+  function updateYearsStatForLanguage() {
+    if (!el.statYears) return;
+    el.statYears.dataset.suffix = t("stats.yearPlural");
+    el.statYears.dataset.final = t("stats.yearsFinal");
+    if (statsAnimDone) {
+      el.statYears.textContent = t("stats.yearsFinal");
+    }
+  }
+
   function initStatCountUp() {
     const statEls = document.querySelectorAll(".stat-value[data-target]");
     if (!statEls.length) return;
+
+    updateYearsStatForLanguage();
 
     const DURATION = 1750;
     const DELAY = 220;
@@ -591,12 +894,19 @@
           } else {
             const current = target * eased;
             const formatted = decimals > 0 ? current.toFixed(decimals) : Math.round(current);
-            const dynSuffix = suffix === " YEARS" && formatted === 1 ? " YEAR" : suffix;
+            const isYears = statEl.id === "stat-years";
+            const dynSuffix = isYears
+              ? (formatted === 1 ? t("stats.yearSingular") : t("stats.yearPlural"))
+              : suffix;
             statEl.textContent = `${formatted}${dynSuffix}`;
           }
         });
 
-        if (raw < 1) requestAnimationFrame(step);
+        if (raw < 1) {
+          requestAnimationFrame(step);
+        } else {
+          statsAnimDone = true;
+        }
       }
       requestAnimationFrame(step);
     }, DELAY);
@@ -639,7 +949,18 @@
     }
   }
 
-  function buildShareUrl(tabId) {
+  function getLangFromUrl() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const lang = (params.get("lang") || "").toLowerCase().trim();
+      if (lang === "vn") return "vi";
+      return VALID_LANGS.includes(lang) ? lang : "en";
+    } catch (_) {
+      return "en";
+    }
+  }
+
+  function buildShareUrl(tabId, langCode = currentLang) {
     const url = new URL(window.location.href);
     url.hash = "";
     if (tabId && tabId !== "all") {
@@ -647,24 +968,33 @@
     } else {
       url.searchParams.delete("tab");
     }
+    if (langCode === "vi") {
+      url.searchParams.set("lang", "vi");
+    } else {
+      url.searchParams.delete("lang");
+    }
     return url.toString();
   }
 
-  function syncUrlTab(tabId) {
+  function syncUrlState(tabId = activeTab, langCode = currentLang) {
     try {
-      window.history.replaceState({ tab: tabId }, "", buildShareUrl(tabId));
+      window.history.replaceState({ tab: tabId, lang: langCode }, "", buildShareUrl(tabId, langCode));
     } catch (_) {}
   }
 
+  function syncUrlTab(tabId) {
+    syncUrlState(tabId, currentLang);
+  }
+
   function copyCurrentFilterLink() {
-    const shareUrl = buildShareUrl(activeTab);
+    const shareUrl = buildShareUrl(activeTab, currentLang);
     const onCopied = () => {
       el.copyLinkBtn.classList.add("is-copied");
-      el.copyLinkLabel.textContent = "Link Copied!";
+      el.copyLinkLabel.textContent = t("copy.copied");
       clearTimeout(copyTimer);
       copyTimer = setTimeout(() => {
         el.copyLinkBtn.classList.remove("is-copied");
-        el.copyLinkLabel.textContent = "Copy Filter Link";
+        el.copyLinkLabel.textContent = t("copy.default");
       }, 2000);
     };
 
@@ -699,12 +1029,21 @@
     const { profile, contacts } = DATA;
 
     if (el.headerBrand) el.headerBrand.textContent = profile.displayName.toUpperCase();
-    if (el.heroAvailability) el.heroAvailability.textContent = profile.availability;
+    if (el.heroAvailability) {
+      el.heroAvailability.textContent =
+        currentLang === "vi" ? (profile.availability_vi || t("hero.availability")) : profile.availability;
+    }
     if (el.heroName) el.heroName.textContent = profile.displayName.toUpperCase();
-    if (el.heroRole) el.heroRole.textContent = profile.title.toUpperCase();
-    if (el.heroBio) el.heroBio.textContent = profile.bio;
+    if (el.heroRole) {
+      el.heroRole.textContent =
+        currentLang === "vi" ? (profile.title_vi || t("hero.role")) : profile.title.toUpperCase();
+    }
+    if (el.heroBio) {
+      el.heroBio.textContent =
+        currentLang === "vi" ? (profile.bio_vi || t("hero.bio")) : profile.bio;
+    }
     const fullToolkit = Array.isArray(profile.toolkit) ? [...profile.toolkit] : [];
-    if (!fullToolkit.some((t) => /capcut/i.test(String(t)))) {
+    if (!fullToolkit.some((tool) => /capcut/i.test(String(tool)))) {
       fullToolkit.push("CapCut");
     }
 
@@ -716,13 +1055,19 @@
         )
         .join("");
     }
-    if (el.footerLocation) el.footerLocation.textContent = profile.location;
+    if (el.footerLocation) {
+      el.footerLocation.textContent =
+        currentLang === "vi" ? (profile.location_vi || t("footer.location")) : profile.location;
+    }
     if (el.footerToolkit) {
-      el.footerToolkit.textContent = `Core Pipeline: ${fullToolkit.join(" · ")}`;
+      el.footerToolkit.textContent = `${t("footer.pipelinePrefix")} ${fullToolkit.join(" · ")}`;
     }
     if (el.footerCopy) {
       const year = new Date().getFullYear();
-      el.footerCopy.textContent = `© ${year} ${profile.fullName}. All rights reserved.`;
+      el.footerCopy.textContent =
+        currentLang === "vi"
+          ? t("footer.copy").replace("{year}", String(year))
+          : `© ${year} ${profile.fullName}. All rights reserved.`;
     }
 
     const activeContacts = (contacts || []).filter((c) => isValidExternalUrl(c.url));
@@ -783,7 +1128,7 @@
             aria-selected="${isActive}"
             data-tab="${escapeHtml(tab.id)}"
           >
-            <span>${escapeHtml(tab.label)}</span>
+            <span>${escapeHtml(t("tabs." + tab.id) || tab.label)}</span>
             <span class="tab-count">${String(count).padStart(2, "0")}</span>
           </button>
         `;
@@ -815,7 +1160,7 @@
             <span class="id-badge">${escapeHtml(project.id)}</span>
             <span class="preview-indicator">
               <span class="preview-dot"></span>
-              PREVIEW
+              ${escapeHtml(t("badge.preview"))}
             </span>
           </span>
           <span class="duration-pill">${escapeHtml(project.duration)}</span>
@@ -826,38 +1171,36 @@
   }
 
   function createFlagshipMarkup(project) {
-    const catLabel = CATEGORY_LABELS[project.category] || project.category;
-    const toolsHtml = (project.tools || [])
-      .map((t) => `<span class="tool-pill">${escapeHtml(t)}</span>`)
-      .join("");
+    const loc = getLocalizedProject(project);
+    const catLabel = t("cat." + project.category) || CATEGORY_LABELS[project.category] || project.category;
 
     return `
       <article
         class="flagship-card interactive-card"
         tabindex="0"
         role="button"
-        aria-label="Play Flagship Project: ${escapeHtml(project.title)}"
+        aria-label="${escapeHtml(t("work.watchFull") + ": " + loc.title)}"
         data-project-id="${escapeHtml(project.id)}"
       >
         ${createMediaMarkup(project, true)}
         <div class="flagship-content">
           <div class="flagship-top">
             <div class="flagship-kicker">
-              <span class="flagship-kicker-accent">FLAGSHIP</span>
+              <span class="flagship-kicker-accent">${escapeHtml(t("badge.flagship"))}</span>
               <span class="flagship-kicker-sep" aria-hidden="true">/</span>
               <span>${escapeHtml(catLabel)}</span>
               <span class="flagship-kicker-sep" aria-hidden="true">·</span>
               <span>${escapeHtml(project.platform)}</span>
             </div>
-            <h3 class="flagship-title">${escapeHtml(project.title)}</h3>
-            <p class="flagship-client">${escapeHtml(project.client)}</p>
-            <p class="flagship-desc">${escapeHtml(project.description)}</p>
+            <h3 class="flagship-title">${escapeHtml(loc.title)}</h3>
+            <p class="flagship-client">${escapeHtml(loc.client)}</p>
+            <p class="flagship-desc">${escapeHtml(loc.description)}</p>
           </div>
           <div class="flagship-footer">
             <p class="flagship-tools-inline">${(project.tools || []).map(escapeHtml).join("  /  ")}</p>
             <span class="watch-cta sheen-btn">
               ${getIcon("play")}
-              <span>Watch Full Film</span>
+              <span>${escapeHtml(t("work.watchFull"))}</span>
             </span>
           </div>
         </div>
@@ -866,7 +1209,8 @@
   }
 
   function createProjectCardMarkup(project) {
-    const catLabel = CATEGORY_LABELS[project.category] || project.category;
+    const loc = getLocalizedProject(project);
+    const catLabel = t("cat." + project.category) || CATEGORY_LABELS[project.category] || project.category;
     const shortPlatform =
       project.platform === "YouTube Shorts" ? "YT SHORTS" : project.platform.toUpperCase();
 
@@ -875,7 +1219,7 @@
         class="project-card interactive-card"
         tabindex="0"
         role="button"
-        aria-label="Play ${escapeHtml(project.title)}"
+        aria-label="${escapeHtml(loc.title)}"
         data-project-id="${escapeHtml(project.id)}"
       >
         ${createMediaMarkup(project, false)}
@@ -885,8 +1229,8 @@
             <span class="card-meta-dot" aria-hidden="true">·</span>
             <span class="card-meta-platform">${escapeHtml(shortPlatform)}</span>
           </div>
-          <h3 class="card-title">${escapeHtml(project.title)}</h3>
-          <p class="card-client">${escapeHtml(project.client)}</p>
+          <h3 class="card-title">${escapeHtml(loc.title)}</h3>
+          <p class="card-client">${escapeHtml(loc.client)}</p>
         </div>
       </article>
     `;
@@ -914,12 +1258,14 @@
     const flagship = projects.find((p) => p.featured);
     let html = "";
 
+    const projSuffix = t("work.projectsSuffix");
+
     if (activeTab === "all") {
       if (flagship) {
         html += createSectionMarkup(
-          "Flagship Highlight",
+          t("work.flagship"),
           "16:9",
-          "Centerpiece",
+          t("work.centerpiece"),
           createFlagshipMarkup(flagship)
         );
       }
@@ -930,9 +1276,9 @@
       if (landscapeItems.length) {
         const cardsHtml = landscapeItems.map(createProjectCardMarkup).join("");
         html += createSectionMarkup(
-          "Landscape Films & Motion",
+          t("work.landscape"),
           "16:9",
-          `${landscapeItems.length} Projects`,
+          `${landscapeItems.length} ${projSuffix}`,
           `<div class="bento-landscape" data-count="${landscapeItems.length}">${cardsHtml}</div>`
         );
       }
@@ -941,9 +1287,9 @@
       if (verticalItems.length) {
         const cardsHtml = verticalItems.map(createProjectCardMarkup).join("");
         html += createSectionMarkup(
-          "Vertical & Short-Form",
+          t("work.vertical"),
           "9:16",
-          `${verticalItems.length} Projects`,
+          `${verticalItems.length} ${projSuffix}`,
           `<div class="grid-vertical" data-count="${verticalItems.length}">${cardsHtml}</div>`
         );
       }
@@ -954,18 +1300,18 @@
 
       if (longFlagship) {
         html += createSectionMarkup(
-          "Flagship Highlight",
+          t("work.flagship"),
           "16:9",
-          "Featured",
+          t("work.featured"),
           createFlagshipMarkup(longFlagship)
         );
       }
       if (restLong.length) {
         const cardsHtml = restLong.map(createProjectCardMarkup).join("");
         html += createSectionMarkup(
-          "Long-Form Productions",
+          t("work.long"),
           "16:9",
-          `${restLong.length} Projects`,
+          `${restLong.length} ${projSuffix}`,
           `<div class="bento-landscape" data-count="${restLong.length}">${cardsHtml}</div>`
         );
       }
@@ -973,18 +1319,18 @@
       const motionItems = projects.filter((p) => p.category === "motion");
       const cardsHtml = motionItems.map(createProjectCardMarkup).join("");
       html += createSectionMarkup(
-        "Motion & SaaS Design",
+        t("work.motion"),
         "16:9",
-        `${motionItems.length} Projects`,
+        `${motionItems.length} ${projSuffix}`,
         `<div class="bento-landscape" data-count="${motionItems.length}">${cardsHtml}</div>`
       );
     } else if (activeTab === "short") {
       const shortItems = projects.filter((p) => p.category === "short");
       const cardsHtml = shortItems.map(createProjectCardMarkup).join("");
       html += createSectionMarkup(
-        "Vertical & Short-Form",
+        t("work.vertical"),
         "9:16",
-        `${shortItems.length} Projects`,
+        `${shortItems.length} ${projSuffix}`,
         `<div class="grid-vertical" data-count="${shortItems.length}">${cardsHtml}</div>`
       );
     }
@@ -1692,7 +2038,7 @@
         provider: "youtube",
         embedUrl: `https://www.youtube-nocookie.com/embed/${ytMatch[1]}?autoplay=1&rel=0`,
         isVertical: isShorts,
-        externalLabel: "Watch on YouTube ↗"
+        externalLabel: t("modal.watchYoutube")
       };
     }
 
@@ -1702,7 +2048,7 @@
         provider: "vimeo",
         embedUrl: `https://player.vimeo.com/video/${vimeoMatch[1]}?autoplay=1&title=0&byline=0&portrait=0`,
         isVertical: aspect === "9:16",
-        externalLabel: "Watch on Vimeo ↗"
+        externalLabel: t("modal.watchVimeo")
       };
     }
 
@@ -1712,7 +2058,7 @@
         provider: "tiktok",
         embedUrl: `https://www.tiktok.com/embed/v2/${tiktokMatch[1]}`,
         isVertical: true,
-        externalLabel: "Open on TikTok ↗"
+        externalLabel: t("modal.openTiktok")
       };
     }
 
@@ -1720,7 +2066,7 @@
       provider: "external",
       embedUrl: "",
       isVertical: aspect === "9:16",
-      externalLabel: "Open Video Link ↗"
+      externalLabel: t("modal.openExternal")
     };
   }
 
@@ -1747,15 +2093,17 @@
       el.modalPlayer.appendChild(iframe);
     }
 
+    openModalProjectId = project.id;
+    const loc = getLocalizedProject(project);
     el.modalFlagship.hidden = !project.featured;
-    el.modalCategory.textContent = CATEGORY_LABELS[project.category] || project.category;
+    el.modalCategory.textContent = t("cat." + project.category) || CATEGORY_LABELS[project.category] || project.category;
     el.modalPlatform.textContent = project.platform;
-    el.modalTitle.textContent = project.title;
-    el.modalClient.textContent = project.client;
+    el.modalTitle.textContent = loc.title;
+    el.modalClient.textContent = loc.client;
     el.modalDuration.textContent = project.duration;
-    el.modalAspect.textContent = project.aspect === "9:16" ? "9:16 (Vertical)" : "16:9 (Landscape)";
-    el.modalRole.textContent = project.role;
-    el.modalDescription.textContent = project.description;
+    el.modalAspect.textContent = project.aspect === "9:16" ? t("modal.aspectVertical") : t("modal.aspectLandscape");
+    el.modalRole.textContent = loc.role;
+    el.modalDescription.textContent = loc.description;
 
     el.modalTools.innerHTML = (project.tools || [])
       .map((tool) => `<span class="tool-pill">${escapeHtml(tool)}</span>`)
@@ -1791,7 +2139,90 @@
     if (lastFocusedElement && typeof lastFocusedElement.focus === "function") {
       lastFocusedElement.focus();
     }
+    openModalProjectId = null;
     lastFocusedElement = null;
+  }
+
+  // =========================================================================
+  // LANGUAGE SWITCHER (EN DEFAULT / VN ON CLICK)
+  // =========================================================================
+
+  function applyStaticTranslations() {
+    document.documentElement.lang = currentLang === "vi" ? "vi" : "en";
+    document.title = t("pageTitle");
+
+    document.querySelectorAll("[data-i18n]").forEach((node) => {
+      const key = node.getAttribute("data-i18n");
+      if (key) node.textContent = t(key);
+    });
+
+    document.querySelectorAll("[data-i18n-html]").forEach((node) => {
+      const key = node.getAttribute("data-i18n-html");
+      if (key) node.innerHTML = t(key);
+    });
+
+    if (el.copyLinkLabel && !el.copyLinkBtn.classList.contains("is-copied")) {
+      el.copyLinkLabel.textContent = t("copy.default");
+    }
+
+    if (el.langSwitcher) {
+      el.langSwitcher.dataset.langActive = currentLang;
+      el.langSwitcher.querySelectorAll("[data-lang]").forEach((btn) => {
+        const isActive = btn.dataset.lang === currentLang;
+        btn.classList.toggle("is-active", isActive);
+        btn.setAttribute("aria-pressed", String(isActive));
+      });
+    }
+
+    updateYearsStatForLanguage();
+  }
+
+  function triggerLangTextFade() {
+    const nodes = document.querySelectorAll(
+      "[data-i18n], [data-i18n-html], #hero-availability, #hero-role, #hero-bio, #footer-location, #footer-toolkit, #footer-copy, #stat-years, #copy-link-label"
+    );
+    nodes.forEach((n) => {
+      n.classList.remove("lang-fade");
+    });
+    requestAnimationFrame(() => {
+      nodes.forEach((n) => n.classList.add("lang-fade"));
+    });
+  }
+
+  function setLanguage(nextLang, syncUrl = true) {
+    if (!VALID_LANGS.includes(nextLang) || nextLang === currentLang) return;
+    currentLang = nextLang;
+    if (syncUrl) syncUrlState(activeTab, currentLang);
+
+    applyStaticTranslations();
+    triggerLangTextFade();
+    renderProfileAndContacts();
+    renderTabs();
+    renderPortfolio(false);
+
+    // Keep currently visible cards visible cleanly after language swap without jumping
+    computeTargets(false);
+    for (let i = 0; i < revealItems.length; i++) {
+      revealItems[i].currentP = revealItems[i].targetP;
+      applyRevealVisual(revealItems[i]);
+    }
+    scheduleMeasure();
+
+    // If modal happens to be open, refresh its text immediately
+    if (openModalProjectId && !el.modal.hidden) {
+      const proj = DATA.projects.find((p) => p.id === openModalProjectId);
+      if (proj) {
+        const loc = getLocalizedProject(proj);
+        const embed = parseVideoEmbed(proj.videoUrl, proj.aspect);
+        el.modalCategory.textContent = t("cat." + proj.category) || CATEGORY_LABELS[proj.category] || proj.category;
+        el.modalTitle.textContent = loc.title;
+        el.modalClient.textContent = loc.client;
+        el.modalAspect.textContent = proj.aspect === "9:16" ? t("modal.aspectVertical") : t("modal.aspectLandscape");
+        el.modalRole.textContent = loc.role;
+        el.modalDescription.textContent = loc.description;
+        el.modalExternalLink.textContent = embed.externalLabel;
+      }
+    }
   }
 
   // =========================================================================
@@ -1810,6 +2241,14 @@
       renderTabs();
       renderPortfolio(true);
     });
+
+    if (el.langSwitcher) {
+      el.langSwitcher.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-lang]");
+        if (!btn) return;
+        setLanguage(btn.dataset.lang, true);
+      });
+    }
 
     el.copyLinkBtn.addEventListener("click", copyCurrentFilterLink);
     el.modalClose.addEventListener("click", closeModal);
@@ -1842,7 +2281,11 @@
     window.addEventListener("blur", cleanupAllPreviews);
 
     window.addEventListener("popstate", () => {
+      const urlLang = getLangFromUrl();
       const urlTab = getTabFromUrl();
+      if (urlLang !== currentLang) {
+        setLanguage(urlLang, false);
+      }
       if (urlTab !== activeTab) {
         activeTab = urlTab;
         renderTabs();
@@ -1853,7 +2296,9 @@
 
   function init() {
     activeTab = getTabFromUrl();
+    currentLang = getLangFromUrl();
     initScrollRevealEngine();
+    applyStaticTranslations();
     renderProfileAndContacts();
     renderTabs();
     initEmberParticles();
