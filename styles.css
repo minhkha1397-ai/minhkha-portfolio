@@ -188,7 +188,7 @@ button {
   display: none;
 }
 
-@media (any-pointer: fine) {
+@media (hover: hover) and (pointer: fine) {
   .cursor-glow {
     display: flex;
     align-items: center;

@@ -17,8 +17,7 @@
   let activeTab = "all";
   let lastFocusedElement = null;
   let copyTimer = null;
-  const isFinePointer =
-    window.matchMedia("(any-pointer: fine)").matches || !("ontouchstart" in window);
+  const isFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
   const el = {
     emberCanvas: document.getElementById("ember-canvas"),
@@ -271,8 +270,20 @@
       rafId = requestAnimationFrame(tick);
     }
 
+    const hideGlow = () => {
+      glow.style.opacity = "0";
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
+
     function onMove(e) {
-      if (e.pointerType && e.pointerType === "touch") return;
+      // Strictly allow real mouse movement only (blocks touch/pen & synthetic mobile mousemove)
+      if (e.pointerType !== "mouse") {
+        hideGlow();
+        return;
+      }
       targetX = e.clientX - HALF_SIZE;
       targetY = e.clientY - HALF_SIZE;
 
@@ -288,9 +299,7 @@
     }
 
     window.addEventListener("pointermove", onMove, { passive: true });
-    window.addEventListener("mousemove", onMove, { passive: true });
-
-    const hideGlow = () => { glow.style.opacity = "0"; };
+    window.addEventListener("touchstart", hideGlow, { passive: true });
     document.addEventListener("mouseleave", hideGlow);
     window.addEventListener("blur", hideGlow);
   }
@@ -1047,7 +1056,7 @@
     const canvas = document.getElementById("wall-collage-canvas");
     if (!section || !stage || !viewport3d || !canvas) return;
 
-    const ctx = canvas.getContext("2d", { alpha: false });
+    const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
     // 3 video texture atlases:
