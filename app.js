@@ -245,7 +245,7 @@
     const glow = el.cursorGlow;
     if (!glow || !isFinePointer) return;
 
-    const HALF_SIZE = 290;
+    const HALF_SIZE = 270;
     const LERP = 0.12;
     let targetX = 0;
     let targetY = 0;
@@ -336,182 +336,234 @@
   }
 
   // =========================================================================
-  // 4. BUILT-IN SMOOTH STAT COUNT-UP + BI-DIRECTIONAL STAGGERED REVEAL (60FPS)
-  //    Scroll down -> staggered upward rise | Scroll up -> reverse exit below
+  // 4. BUILT-IN SMOOTH STAT COUNT-UP + BI-DIRECTIONAL 60FPS SCROLL PHYSICS
+  //    Scroll down -> staggered upward push-in wave (PC & Mobile)
+  //    Scroll up   -> smooth reverse push-out downward (infinite loop)
+  //    Idle-aware rAF stops completely at 0% CPU once all cards settle.
   // =========================================================================
 
-  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const settleTimers = new WeakMap();
-  let revealObserver = null;
-  let pendingRevealBatch = [];
-  let revealBatchScheduled = false;
-  let observerIsDesktop = null;
+  let revealItems = [];
+  let revealRafId = null;
+  let measureQueued = false;
 
   function isDesktopViewport() {
     return (window.innerWidth || document.documentElement.clientWidth) >= 900;
   }
 
-  function clearSettleTimer(node) {
-    const tid = settleTimers.get(node);
-    if (tid) {
-      clearTimeout(tid);
-      settleTimers.delete(node);
-    }
-  }
+  function applyRevealVisual(item) {
+    const p = item.currentP;
+    const node = item.node;
 
-  function retractBelowViewport(node) {
-    if (!node) return;
-    clearSettleTimer(node);
-
-    // Remove from pending enter queue if user scrolled back up immediately
-    const qIdx = pendingRevealBatch.indexOf(node);
-    if (qIdx !== -1) pendingRevealBatch.splice(qIdx, 1);
-
-    if (!node.classList.contains("is-revealed")) return;
-
-    // Clear delay so reverse exit downward begins smoothly right away
-    node.style.removeProperty("--reveal-delay");
-    node.classList.remove("is-settled");
-    node.classList.remove("is-revealed");
-  }
-
-  function flushRevealBatch() {
-    revealBatchScheduled = false;
-    if (!pendingRevealBatch.length) return;
-
-    // Sort entering elements in natural reading order (top-to-bottom, left-to-right)
-    const batch = pendingRevealBatch.slice().sort((a, b) => {
-      const ra = a.getBoundingClientRect();
-      const rb = b.getBoundingClientRect();
-      if (Math.abs(ra.top - rb.top) > 28) return ra.top - rb.top;
-      return ra.left - rb.left;
-    });
-    pendingRevealBatch = [];
-
-    const desktop = isDesktopViewport();
-    const STAGGER_MS = desktop ? 110 : 85;
-    const MAX_DELAY_MS = desktop ? 660 : 480;
-    const SETTLE_MS = desktop ? 900 : 800;
-
-    requestAnimationFrame(() => {
-      batch.forEach((node, index) => {
-        if (node.classList.contains("is-revealed")) return;
-        clearSettleTimer(node);
-
-        const delay = Math.min(index * STAGGER_MS, MAX_DELAY_MS);
-        node.style.setProperty("--reveal-delay", `${delay}ms`);
-        node.classList.add("is-revealed");
-
-        const tid = window.setTimeout(() => {
-          settleTimers.delete(node);
-          if (node.classList.contains("is-revealed")) {
-            node.classList.add("is-settled");
-            node.style.removeProperty("--reveal-delay");
-          }
-        }, delay + SETTLE_MS);
-        settleTimers.set(node, tid);
-      });
-    });
-  }
-
-  function queueForReveal(node) {
-    if (!node || node.classList.contains("is-revealed")) return;
-    if (!pendingRevealBatch.includes(node)) {
-      pendingRevealBatch.push(node);
-    }
-    if (!revealBatchScheduled) {
-      revealBatchScheduled = true;
-      requestAnimationFrame(flushRevealBatch);
-    }
-  }
-
-  function createRevealObserver() {
-    if (revealObserver) {
-      revealObserver.disconnect();
-    }
-    const desktop = isDesktopViewport();
-    observerIsDesktop = desktop;
-
-    revealObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          const target = entry.target;
-          if (entry.isIntersecting) {
-            queueForReveal(target);
-          } else if (entry.boundingClientRect.top > 0) {
-            // Element exited below the bottom trigger line (user scrolled up):
-            // reverse-animate downward & fade out so it dynamically rises again on scroll-down.
-            retractBelowViewport(target);
-          }
-        });
-      },
-      {
-        root: null,
-        // Trigger inside the bottom edge so both upward entrance AND downward exit
-        // are visibly smooth on PC and Mobile without edge flickering.
-        rootMargin: desktop ? "0px 0px -12% 0px" : "0px 0px -8% 0px",
-        threshold: desktop ? 0.08 : 0.05
+    if (p >= 0.997 && item.targetP >= 0.997) {
+      if (!item.settled) {
+        item.settled = true;
+        item.appliedY = 0;
+        node.style.opacity = "";
+        node.style.transform = "";
+        node.style.willChange = "";
+        node.classList.add("is-settled");
       }
+      return;
+    }
+
+    if (item.settled) {
+      item.settled = false;
+      node.classList.remove("is-settled");
+    }
+
+    const clamped = Math.max(0, Math.min(1, p));
+    const easedY = 1 - Math.pow(1 - clamped, 2.2);
+    const easedOp = Math.min(1, Math.pow(clamped, 0.85));
+    const maxY = isDesktopViewport() ? 78 : 58;
+    const ty = (1 - easedY) * maxY;
+    const sc = 0.93 + 0.07 * easedY;
+
+    item.appliedY = ty;
+    node.style.willChange = "transform, opacity";
+    node.style.opacity = easedOp.toFixed(3);
+    node.style.transform = `translate3d(0, ${ty.toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
+  }
+
+  function computeTargets(snapInitial = false) {
+    const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+    const scrollY = window.scrollY || window.pageYOffset || 0;
+    const docH = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+    const maxScroll = Math.max(0, docH - vh);
+    const desktop = isDesktopViewport();
+
+    for (let i = 0; i < revealItems.length; i++) {
+      const item = revealItems[i];
+      const elViewTop = item.docTop - scrollY;
+
+      // Column stagger gives a crisp left-to-right wave on scroll down
+      // and a reverse right-to-left push-out wave on scroll up.
+      const stagger = desktop
+        ? Math.min(item.colIndex * 54, 216)
+        : Math.min(item.colIndex * 34, 102);
+
+      const baseStart = vh * (desktop ? 0.97 : 0.96) - stagger * 0.4;
+      const baseEnd = vh * (desktop ? 0.56 : 0.58) - stagger * 0.55;
+
+      // Ensure bottom-most elements (Footer / last Experience row) always reach P = 1
+      // when scrolled to the bottom, while still retracting cleanly when scrolling up.
+      const minPossibleViewTop = item.docTop - maxScroll;
+      const effEnd = Math.max(baseEnd, Math.min(vh * 0.9, minPossibleViewTop + 18));
+      const travel = Math.max(150, baseStart - baseEnd);
+      const effStart = Math.max(baseStart, effEnd + Math.min(travel, vh * 0.32));
+
+      let targetP;
+      if (elViewTop <= effEnd) {
+        targetP = 1;
+      } else if (elViewTop >= effStart) {
+        targetP = 0;
+      } else {
+        targetP = (effStart - elViewTop) / Math.max(1, effStart - effEnd);
+      }
+
+      item.targetP = Math.max(0, Math.min(1, targetP));
+
+      if (snapInitial) {
+        // Items completely scrolled above the screen snap to 1; items below snap to 0;
+        // items currently in view on tab switch start at 0 so they wave smoothly upward.
+        if (elViewTop + item.height < -20) {
+          item.currentP = 1;
+        } else if (item.targetP <= 0.01) {
+          item.currentP = 0;
+        } else {
+          item.currentP = 0;
+        }
+        applyRevealVisual(item);
+      }
+    }
+  }
+
+  function stepRevealLoop() {
+    computeTargets(false);
+
+    let needsMoreFrames = false;
+    const LERP = isDesktopViewport() ? 0.14 : 0.17;
+
+    for (let i = 0; i < revealItems.length; i++) {
+      const item = revealItems[i];
+      const diff = item.targetP - item.currentP;
+
+      if (Math.abs(diff) > 0.0025) {
+        item.currentP += diff * LERP;
+        needsMoreFrames = true;
+      } else {
+        item.currentP = item.targetP;
+      }
+
+      applyRevealVisual(item);
+    }
+
+    if (needsMoreFrames) {
+      revealRafId = requestAnimationFrame(stepRevealLoop);
+    } else {
+      revealRafId = null;
+    }
+  }
+
+  function wakeRevealLoop() {
+    if (!revealItems.length) return;
+    if (!revealRafId) {
+      revealRafId = requestAnimationFrame(stepRevealLoop);
+    }
+  }
+
+  function measureRevealItems() {
+    if (!revealItems.length) return;
+    const scrollY = window.scrollY || window.pageYOffset || 0;
+
+    // 1. Measure untransformed document Y & X for every tracked block
+    for (let i = 0; i < revealItems.length; i++) {
+      const item = revealItems[i];
+      const rect = item.node.getBoundingClientRect();
+      item.docTop = rect.top + scrollY - item.appliedY;
+      item.height = rect.height;
+      item.left = rect.left;
+    }
+
+    // 2. Group blocks sharing the same visual row (within 36px vertically) to assign colIndex
+    const sorted = revealItems.slice().sort((a, b) => {
+      if (Math.abs(a.docTop - b.docTop) > 36) return a.docTop - b.docTop;
+      return a.left - b.left;
+    });
+
+    let rowTop = null;
+    let colIdx = 0;
+    for (let i = 0; i < sorted.length; i++) {
+      const item = sorted[i];
+      if (rowTop === null || Math.abs(item.docTop - rowTop) > 36) {
+        rowTop = item.docTop;
+        colIdx = 0;
+      } else {
+        colIdx += 1;
+      }
+      item.colIndex = colIdx;
+    }
+
+    wakeRevealLoop();
+  }
+
+  function scheduleMeasure() {
+    if (measureQueued) return;
+    measureQueued = true;
+    requestAnimationFrame(() => {
+      measureQueued = false;
+      measureRevealItems();
+    });
+  }
+
+  function collectRevealTargets(animateInViewFromZero = false) {
+    const nodes = Array.from(
+      document.querySelectorAll(
+        ".section-heading, .flagship-card, .project-card, .motion-wall-header, .motion-wall-stage, .exp-row, .footer-grid"
+      )
     );
+
+    const prevMap = new WeakMap();
+    revealItems.forEach((it) => prevMap.set(it.node, it));
+
+    revealItems = nodes.map((node) => {
+      node.classList.add("reveal-block");
+      const existing = prevMap.get(node);
+      if (existing && !animateInViewFromZero) {
+        return existing;
+      }
+      node.classList.remove("is-settled");
+      return {
+        node,
+        docTop: 0,
+        height: 0,
+        left: 0,
+        colIndex: 0,
+        currentP: 0,
+        targetP: 0,
+        appliedY: 0,
+        settled: false
+      };
+    });
+
+    measureRevealItems();
+    computeTargets(animateInViewFromZero || revealItems.every((it) => it.currentP === 0));
+    wakeRevealLoop();
   }
 
   function initScrollRevealEngine() {
-    if (prefersReducedMotion || !("IntersectionObserver" in window)) {
-      return;
-    }
-
     document.documentElement.classList.add("has-reveal");
-    createRevealObserver();
 
-    window.addEventListener(
-      "resize",
-      () => {
-        const nowDesktop = isDesktopViewport();
-        if (observerIsDesktop !== nowDesktop && revealObserver) {
-          createRevealObserver();
-          document.querySelectorAll(".reveal-block").forEach((node) => {
-            revealObserver.observe(node);
-          });
-        }
-      },
-      { passive: true }
-    );
-  }
+    window.addEventListener("scroll", wakeRevealLoop, { passive: true });
+    window.addEventListener("resize", scheduleMeasure, { passive: true });
+    window.addEventListener("load", scheduleMeasure);
 
-  function registerRevealTargets(root, immediateCascade = false) {
-    if (!root) return;
-    const targets = root.querySelectorAll(
-      ".section-heading, .flagship-card, .project-card, .motion-wall-header, .motion-wall-stage, .exp-row, .footer-grid"
-    );
-    if (!targets.length) return;
-
-    if (prefersReducedMotion || !revealObserver) {
-      targets.forEach((node) => node.classList.add("is-revealed", "is-settled"));
-      return;
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(scheduleMeasure);
     }
 
-    targets.forEach((node) => {
-      if (node.dataset.revealBound === "1" && !immediateCascade) return;
-      node.dataset.revealBound = "1";
-      clearSettleTimer(node);
-      node.style.removeProperty("--reveal-delay");
-      node.classList.remove("is-revealed", "is-settled");
-      node.classList.add("reveal-block");
-    });
-
-    // Defer observation by 1 frame so initial lowered transform is committed first
-    requestAnimationFrame(() => {
-      const vh = window.innerHeight || document.documentElement.clientHeight;
-      targets.forEach((node) => {
-        revealObserver.observe(node);
-        if (immediateCascade) {
-          const rect = node.getBoundingClientRect();
-          if (rect.top < vh * 0.9 && rect.bottom > 0) {
-            queueForReveal(node);
-          }
-        }
-      });
-    });
+    if (typeof ResizeObserver !== "undefined") {
+      new ResizeObserver(scheduleMeasure).observe(document.body);
+    }
   }
 
   function initStatCountUp() {
@@ -551,10 +603,10 @@
   }
 
   function initGSAPMotion() {
-    if (prefersReducedMotion || typeof window.gsap === "undefined") return;
+    if (typeof window.gsap === "undefined") return;
     const gsap = window.gsap;
 
-    // Hero Entrance Choreography (above the fold)
+    // Hero Entrance Choreography (always plays smoothly on PC & Mobile)
     const heroTl = gsap.timeline({ defaults: { ease: "power3.out" } });
     heroTl
       .from(".hero-status", { opacity: 0, y: -12, duration: 0.55 }, 0)
@@ -570,7 +622,7 @@
   }
 
   function animatePortfolioCards(isTabSwitch) {
-    registerRevealTargets(el.portfolioContent, Boolean(isTabSwitch));
+    collectRevealTargets(Boolean(isTabSwitch));
   }
 
   // =========================================================================
@@ -1806,7 +1858,7 @@
     renderTabs();
     initEmberParticles();
     renderPortfolio(false);
-    registerRevealTargets(document, false);
+    collectRevealTargets(true);
     bindCardSpotlight(document);
     initMotionWall();
     initWaveform();
