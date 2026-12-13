@@ -336,8 +336,114 @@
   }
 
   // =========================================================================
-  // 4. BUILT-IN SMOOTH STAT COUNT-UP + GSAP MOTION CHOREOGRAPHY
+  // 4. BUILT-IN SMOOTH STAT COUNT-UP + VIEWPORT-BATCHED STAGGERED REVEAL (60FPS)
   // =========================================================================
+
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let revealObserver = null;
+  let pendingRevealBatch = [];
+  let revealBatchScheduled = false;
+
+  function flushRevealBatch() {
+    revealBatchScheduled = false;
+    if (!pendingRevealBatch.length) return;
+
+    // Sort entering elements in natural reading order (top-to-bottom, left-to-right)
+    const batch = pendingRevealBatch.slice().sort((a, b) => {
+      const ra = a.getBoundingClientRect();
+      const rb = b.getBoundingClientRect();
+      if (Math.abs(ra.top - rb.top) > 24) return ra.top - rb.top;
+      return ra.left - rb.left;
+    });
+    pendingRevealBatch = [];
+
+    const STAGGER_MS = 95; // Crisp block-by-block cascade ("đẩy lên từng cục")
+    batch.forEach((node, index) => {
+      const delay = Math.min(index * STAGGER_MS, 540);
+      node.style.setProperty("--reveal-delay", `${delay}ms`);
+      // Force initial style commit before toggling .is-revealed
+      void node.offsetWidth;
+      node.classList.add("is-revealed");
+
+      // Release GPU will-change layer once upward rise finishes
+      window.setTimeout(() => {
+        node.classList.add("is-settled");
+        node.style.removeProperty("--reveal-delay");
+      }, delay + 820);
+    });
+  }
+
+  function queueForReveal(node) {
+    if (!node || node.classList.contains("is-revealed")) return;
+    if (!pendingRevealBatch.includes(node)) {
+      pendingRevealBatch.push(node);
+    }
+    if (!revealBatchScheduled) {
+      revealBatchScheduled = true;
+      requestAnimationFrame(flushRevealBatch);
+    }
+  }
+
+  function initScrollRevealEngine() {
+    if (prefersReducedMotion || !("IntersectionObserver" in window)) {
+      return;
+    }
+
+    document.documentElement.classList.add("has-reveal");
+
+    revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const target = entry.target;
+            revealObserver.unobserve(target);
+            queueForReveal(target);
+          }
+        });
+      },
+      {
+        root: null,
+        rootMargin: "0px 0px -48px 0px",
+        threshold: 0.06
+      }
+    );
+  }
+
+  function registerRevealTargets(root, immediateCascade = false) {
+    if (!root) return;
+    const targets = root.querySelectorAll(
+      ".section-heading, .flagship-card, .project-card, .motion-wall-header, .motion-wall-stage, .exp-row, .footer-grid"
+    );
+    if (!targets.length) return;
+
+    if (prefersReducedMotion || !revealObserver) {
+      targets.forEach((node) => node.classList.add("is-revealed", "is-settled"));
+      return;
+    }
+
+    targets.forEach((node) => {
+      node.classList.remove("is-revealed", "is-settled");
+      node.classList.add("reveal-block");
+    });
+
+    if (immediateCascade) {
+      // Used when switching category tabs: items currently in view cascade up immediately,
+      // while items further down the page reveal smoothly as the user scrolls to them.
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      requestAnimationFrame(() => {
+        targets.forEach((node) => {
+          const rect = node.getBoundingClientRect();
+          if (rect.top < vh - 24) {
+            queueForReveal(node);
+          } else {
+            revealObserver.observe(node);
+          }
+        });
+      });
+    } else {
+      targets.forEach((node) => revealObserver.observe(node));
+    }
+  }
 
   function initStatCountUp() {
     const statEls = document.querySelectorAll(".stat-value[data-target]");
@@ -376,12 +482,10 @@
   }
 
   function initGSAPMotion() {
-    if (typeof window.gsap === "undefined") return;
+    if (prefersReducedMotion || typeof window.gsap === "undefined") return;
     const gsap = window.gsap;
-    const hasST = typeof window.ScrollTrigger !== "undefined";
-    if (hasST) gsap.registerPlugin(window.ScrollTrigger);
 
-    // Hero Entrance Choreography
+    // Hero Entrance Choreography (above the fold)
     const heroTl = gsap.timeline({ defaults: { ease: "power3.out" } });
     heroTl
       .from(".hero-status", { opacity: 0, y: -12, duration: 0.55 }, 0)
@@ -394,106 +498,10 @@
         0.18
       )
       .from(".stat-item", { opacity: 0, x: 22, duration: 0.65, stagger: 0.1 }, 0.22);
-
-    if (!hasST) return;
-
-    document.querySelectorAll(".gsap-title").forEach((heading) => {
-      gsap.from(heading, {
-        opacity: 0,
-        y: 26,
-        clipPath: "inset(0 0 100% 0)",
-        duration: 0.8,
-        ease: "expo.out",
-        clearProps: "clipPath",
-        scrollTrigger: {
-          trigger: heading,
-          start: "top 88%",
-          once: true
-        }
-      });
-    });
-
-    if (el.expLineFill) {
-      gsap.from(el.expLineFill, {
-        scaleY: 0,
-        duration: 1.05,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: ".exp-timeline",
-          start: "top 84%",
-          once: true
-        }
-      });
-    }
-
-    gsap.from(".exp-num", {
-      scale: 0.4,
-      opacity: 0,
-      duration: 0.55,
-      stagger: 0.16,
-      ease: "back.out(1.7)",
-      scrollTrigger: {
-        trigger: ".exp-timeline",
-        start: "top 84%",
-        once: true
-      }
-    });
-
-    gsap.from(".exp-meta, .exp-desc-box", {
-      x: 20,
-      opacity: 0,
-      duration: 0.65,
-      stagger: 0.09,
-      ease: "power3.out",
-      scrollTrigger: {
-        trigger: ".exp-timeline",
-        start: "top 84%",
-        once: true
-      }
-    });
   }
 
   function animatePortfolioCards(isTabSwitch) {
-    if (typeof window.gsap === "undefined") return;
-    const gsap = window.gsap;
-    const cards = el.portfolioContent.querySelectorAll(".flagship-card, .project-card");
-    if (!cards.length) return;
-
-    if (isTabSwitch) {
-      gsap.fromTo(
-        cards,
-        { opacity: 0, y: 18 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.46,
-          stagger: 0.038,
-          ease: "power3.out",
-          clearProps: "transform"
-        }
-      );
-      if (typeof window.ScrollTrigger !== "undefined") window.ScrollTrigger.refresh();
-      return;
-    }
-
-    if (typeof window.ScrollTrigger !== "undefined") {
-      el.portfolioContent.querySelectorAll(".portfolio-section").forEach((section) => {
-        const items = section.querySelectorAll(".flagship-card, .project-card");
-        gsap.from(items, {
-          opacity: 0,
-          y: 22,
-          duration: 0.6,
-          stagger: 0.05,
-          ease: "power3.out",
-          clearProps: "transform",
-          scrollTrigger: {
-            trigger: section,
-            start: "top 88%",
-            once: true
-          }
-        });
-      });
-    }
+    registerRevealTargets(el.portfolioContent, Boolean(isTabSwitch));
   }
 
   // =========================================================================
@@ -1724,10 +1732,12 @@
 
   function init() {
     activeTab = getTabFromUrl();
+    initScrollRevealEngine();
     renderProfileAndContacts();
     renderTabs();
     initEmberParticles();
     renderPortfolio(false);
+    registerRevealTargets(document, false);
     bindCardSpotlight(document);
     initMotionWall();
     initWaveform();

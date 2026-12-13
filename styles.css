@@ -274,6 +274,41 @@ button {
   position: relative;
 }
 
+
+/* ==========================================================================
+   GPU-COMPOSITED STAGGERED SCROLL REVEAL ("ĐẨY LÊN TỪNG CỤC" 60FPS)
+   Uses only transform: translate3d() + scale() + opacity for zero-lag PC & Mobile
+   ========================================================================== */
+
+html.has-reveal .reveal-block {
+  opacity: 0;
+  transform: translate3d(0, 48px, 0) scale(0.965);
+  will-change: transform, opacity;
+  transition:
+    opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 0.74s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+}
+
+html.has-reveal .reveal-block.is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+html.has-reveal .reveal-block.is-settled {
+  will-change: auto;
+  transform: none;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.has-reveal .reveal-block {
+    opacity: 1 !important;
+    transform: none !important;
+    will-change: auto !important;
+    transition: none !important;
+  }
+}
+
 /* ==========================================================================
    HEADER
    ========================================================================== */
