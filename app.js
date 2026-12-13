@@ -245,8 +245,8 @@
     const glow = el.cursorGlow;
     if (!glow || !isFinePointer) return;
 
-    const HALF_SIZE = 210;
-    const LERP = 0.16;
+    const HALF_SIZE = 290;
+    const LERP = 0.12;
     let targetX = 0;
     let targetY = 0;
     let currentX = 0;
@@ -336,13 +336,44 @@
   }
 
   // =========================================================================
-  // 4. BUILT-IN SMOOTH STAT COUNT-UP + VIEWPORT-BATCHED STAGGERED REVEAL (60FPS)
+  // 4. BUILT-IN SMOOTH STAT COUNT-UP + BI-DIRECTIONAL STAGGERED REVEAL (60FPS)
+  //    Scroll down -> staggered upward rise | Scroll up -> reverse exit below
   // =========================================================================
 
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const settleTimers = new WeakMap();
   let revealObserver = null;
   let pendingRevealBatch = [];
   let revealBatchScheduled = false;
+  let observerIsDesktop = null;
+
+  function isDesktopViewport() {
+    return (window.innerWidth || document.documentElement.clientWidth) >= 900;
+  }
+
+  function clearSettleTimer(node) {
+    const tid = settleTimers.get(node);
+    if (tid) {
+      clearTimeout(tid);
+      settleTimers.delete(node);
+    }
+  }
+
+  function retractBelowViewport(node) {
+    if (!node) return;
+    clearSettleTimer(node);
+
+    // Remove from pending enter queue if user scrolled back up immediately
+    const qIdx = pendingRevealBatch.indexOf(node);
+    if (qIdx !== -1) pendingRevealBatch.splice(qIdx, 1);
+
+    if (!node.classList.contains("is-revealed")) return;
+
+    // Clear delay so reverse exit downward begins smoothly right away
+    node.style.removeProperty("--reveal-delay");
+    node.classList.remove("is-settled");
+    node.classList.remove("is-revealed");
+  }
 
   function flushRevealBatch() {
     revealBatchScheduled = false;
@@ -352,24 +383,34 @@
     const batch = pendingRevealBatch.slice().sort((a, b) => {
       const ra = a.getBoundingClientRect();
       const rb = b.getBoundingClientRect();
-      if (Math.abs(ra.top - rb.top) > 24) return ra.top - rb.top;
+      if (Math.abs(ra.top - rb.top) > 28) return ra.top - rb.top;
       return ra.left - rb.left;
     });
     pendingRevealBatch = [];
 
-    const STAGGER_MS = 95; // Crisp block-by-block cascade ("đẩy lên từng cục")
-    batch.forEach((node, index) => {
-      const delay = Math.min(index * STAGGER_MS, 540);
-      node.style.setProperty("--reveal-delay", `${delay}ms`);
-      // Force initial style commit before toggling .is-revealed
-      void node.offsetWidth;
-      node.classList.add("is-revealed");
+    const desktop = isDesktopViewport();
+    const STAGGER_MS = desktop ? 110 : 85;
+    const MAX_DELAY_MS = desktop ? 660 : 480;
+    const SETTLE_MS = desktop ? 900 : 800;
 
-      // Release GPU will-change layer once upward rise finishes
-      window.setTimeout(() => {
-        node.classList.add("is-settled");
-        node.style.removeProperty("--reveal-delay");
-      }, delay + 820);
+    requestAnimationFrame(() => {
+      batch.forEach((node, index) => {
+        if (node.classList.contains("is-revealed")) return;
+        clearSettleTimer(node);
+
+        const delay = Math.min(index * STAGGER_MS, MAX_DELAY_MS);
+        node.style.setProperty("--reveal-delay", `${delay}ms`);
+        node.classList.add("is-revealed");
+
+        const tid = window.setTimeout(() => {
+          settleTimers.delete(node);
+          if (node.classList.contains("is-revealed")) {
+            node.classList.add("is-settled");
+            node.style.removeProperty("--reveal-delay");
+          }
+        }, delay + SETTLE_MS);
+        settleTimers.set(node, tid);
+      });
     });
   }
 
@@ -384,28 +425,56 @@
     }
   }
 
+  function createRevealObserver() {
+    if (revealObserver) {
+      revealObserver.disconnect();
+    }
+    const desktop = isDesktopViewport();
+    observerIsDesktop = desktop;
+
+    revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const target = entry.target;
+          if (entry.isIntersecting) {
+            queueForReveal(target);
+          } else if (entry.boundingClientRect.top > 0) {
+            // Element exited below the bottom trigger line (user scrolled up):
+            // reverse-animate downward & fade out so it dynamically rises again on scroll-down.
+            retractBelowViewport(target);
+          }
+        });
+      },
+      {
+        root: null,
+        // Trigger inside the bottom edge so both upward entrance AND downward exit
+        // are visibly smooth on PC and Mobile without edge flickering.
+        rootMargin: desktop ? "0px 0px -12% 0px" : "0px 0px -8% 0px",
+        threshold: desktop ? 0.08 : 0.05
+      }
+    );
+  }
+
   function initScrollRevealEngine() {
     if (prefersReducedMotion || !("IntersectionObserver" in window)) {
       return;
     }
 
     document.documentElement.classList.add("has-reveal");
+    createRevealObserver();
 
-    revealObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const target = entry.target;
-            revealObserver.unobserve(target);
-            queueForReveal(target);
-          }
-        });
+    window.addEventListener(
+      "resize",
+      () => {
+        const nowDesktop = isDesktopViewport();
+        if (observerIsDesktop !== nowDesktop && revealObserver) {
+          createRevealObserver();
+          document.querySelectorAll(".reveal-block").forEach((node) => {
+            revealObserver.observe(node);
+          });
+        }
       },
-      {
-        root: null,
-        rootMargin: "0px 0px -48px 0px",
-        threshold: 0.06
-      }
+      { passive: true }
     );
   }
 
@@ -422,27 +491,27 @@
     }
 
     targets.forEach((node) => {
+      if (node.dataset.revealBound === "1" && !immediateCascade) return;
+      node.dataset.revealBound = "1";
+      clearSettleTimer(node);
+      node.style.removeProperty("--reveal-delay");
       node.classList.remove("is-revealed", "is-settled");
       node.classList.add("reveal-block");
     });
 
-    if (immediateCascade) {
-      // Used when switching category tabs: items currently in view cascade up immediately,
-      // while items further down the page reveal smoothly as the user scrolls to them.
+    // Defer observation by 1 frame so initial lowered transform is committed first
+    requestAnimationFrame(() => {
       const vh = window.innerHeight || document.documentElement.clientHeight;
-      requestAnimationFrame(() => {
-        targets.forEach((node) => {
+      targets.forEach((node) => {
+        revealObserver.observe(node);
+        if (immediateCascade) {
           const rect = node.getBoundingClientRect();
-          if (rect.top < vh - 24) {
+          if (rect.top < vh * 0.9 && rect.bottom > 0) {
             queueForReveal(node);
-          } else {
-            revealObserver.observe(node);
           }
-        });
+        }
       });
-    } else {
-      targets.forEach((node) => revealObserver.observe(node));
-    }
+    });
   }
 
   function initStatCountUp() {

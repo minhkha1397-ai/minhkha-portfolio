@@ -190,40 +190,25 @@ button {
 
 @media (hover: hover) and (pointer: fine) {
   .cursor-glow {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: block;
     position: fixed;
     top: 0;
     left: 0;
-    width: 420px;
-    height: 420px;
+    width: 580px;
+    height: 580px;
     border-radius: 50%;
     pointer-events: none;
-    z-index: 95;
+    z-index: 2;
     opacity: 0;
     background: radial-gradient(
       circle,
-      rgba(255, 200, 165, 0.24) 0%,
-      rgba(255, 52, 24, 0.24) 18%,
-      rgba(229, 9, 20, 0.13) 40%,
-      rgba(160, 0, 12, 0.04) 60%,
-      transparent 74%
+      rgba(229, 9, 20, 0.15) 0%,
+      rgba(210, 18, 28, 0.085) 26%,
+      rgba(160, 8, 18, 0.032) 50%,
+      transparent 72%
     );
     will-change: transform, opacity;
-    transition: opacity 0.28s ease;
-  }
-
-  .cursor-glow-core {
-    width: 96px;
-    height: 96px;
-    border-radius: 50%;
-    background: radial-gradient(
-      circle,
-      rgba(255, 244, 232, 0.36) 0%,
-      rgba(255, 86, 36, 0.2) 45%,
-      transparent 76%
-    );
+    transition: opacity 0.4s ease;
   }
 }
 
@@ -276,28 +261,62 @@ button {
 
 
 /* ==========================================================================
-   GPU-COMPOSITED STAGGERED SCROLL REVEAL ("ĐẨY LÊN TỪNG CỤC" 60FPS)
-   Uses only transform: translate3d() + scale() + opacity for zero-lag PC & Mobile
+   BI-DIRECTIONAL GPU SCROLL REVEAL (SCROLL DOWN: RISE UP / SCROLL UP: RETRACT)
+   Uses only transform: translate3d() + scale() + opacity for 60fps on PC & Mobile
    ========================================================================== */
 
+/* Base hidden & reverse-exit state (triggers cleanly when scrolling up past bottom) */
 html.has-reveal .reveal-block {
   opacity: 0;
   transform: translate3d(0, 48px, 0) scale(0.965);
   will-change: transform, opacity;
   transition:
+    opacity 0.42s cubic-bezier(0.4, 0, 0.2, 1) 0ms,
+    transform 0.48s cubic-bezier(0.4, 0, 0.2, 1) 0ms;
+}
+
+@media (min-width: 900px) {
+  html.has-reveal .reveal-block {
+    transform: translate3d(0, 68px, 0) scale(0.95);
+    transition:
+      opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1) 0ms,
+      transform 0.52s cubic-bezier(0.4, 0, 0.2, 1) 0ms;
+  }
+}
+
+/* Revealed state (staggered upward rise when scrolling down into view) */
+html.has-reveal .reveal-block.is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
     opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
     transform 0.74s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
 }
 
-html.has-reveal .reveal-block.is-revealed {
-  opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+@media (min-width: 900px) {
+  html.has-reveal .reveal-block.is-revealed {
+    transition:
+      opacity 0.76s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms),
+      transform 0.84s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms);
+  }
 }
 
-html.has-reveal .reveal-block.is-settled {
+html.has-reveal .reveal-block.is-revealed.is-settled {
   will-change: auto;
   transform: none;
   transition: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .project-card.is-revealed.is-settled,
+  .flagship-card.is-revealed.is-settled {
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .project-card.is-revealed.is-settled:hover,
+  .flagship-card.is-revealed.is-settled:hover {
+    transform: translate3d(0, -6px, 0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
