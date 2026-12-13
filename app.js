@@ -1611,8 +1611,8 @@
     TILES.push({ type: "P", atlas: 1, idx: 1, x: cx, y: 14, w: P_W, h: P_H });
     cx += P_W + GAP;
 
-    // Col 6: Portrait (staggered down — dynamic duo)
-    TILES.push({ type: "P", atlas: 1, idx: 2, x: cx, y: 42, w: P_W, h: P_H });
+    // Col 6: Portrait (staggered down — dynamic duo, distinct slot from Col 5)
+    TILES.push({ type: "P", atlas: 1, idx: 6, x: cx, y: 42, w: P_W, h: P_H });
     cx += P_W + GAP;
 
     // Col 7: Two stacked landscapes (centered)
@@ -1700,11 +1700,112 @@
       });
     }
 
+    // Smart visual deduplicator for portrait atlas (row2) so no two vertical tiles show the same clip
+    const portraitTiles = TILES.filter((tile) => tile.type === "P");
+    let portraitDedupeStage = 0; // 0 = not checked, 1 = checked first half, 2 = checked second half
+    const probeCanvas = document.createElement("canvas");
+    probeCanvas.width = 16;
+    probeCanvas.height = 24;
+    const probeCtx = probeCanvas.getContext("2d", { willReadFrequently: true });
+
+    function dedupePortraitTiles(src) {
+      if (!src || !probeCtx || portraitTiles.length < 2) return;
+      try {
+        const isHD = src.h > 260;
+        const slotCount = isHD ? 8 : 16;
+        const fingerprints = [];
+
+        for (let s = 0; s < slotCount; s++) {
+          const sxRatio = isHD ? (s * 280 + 2) / 2240 : (s * 120 + 1) / 1920;
+          const swRatio = isHD ? 266 / 2240 : 108 / 1920;
+          probeCtx.clearRect(0, 0, 16, 24);
+          probeCtx.drawImage(src.el, sxRatio * src.w, 0, swRatio * src.w, src.h, 0, 0, 16, 24);
+          const data = probeCtx.getImageData(0, 0, 16, 24).data;
+
+          // Build compact RGB grid + 24-bin color signature to catch exact & slightly time-shifted duplicates
+          const hist = new Float32Array(24);
+          const nPx = 16 * 24;
+          for (let k = 0; k < data.length; k += 4) {
+            hist[(data[k] >> 5)] += 1;
+            hist[8 + (data[k + 1] >> 5)] += 1;
+            hist[16 + (data[k + 2] >> 5)] += 1;
+          }
+          for (let b = 0; b < 24; b++) hist[b] /= nPx;
+          fingerprints.push({ data, hist });
+        }
+
+        function slotDistance(a, b) {
+          const fa = fingerprints[a];
+          const fb = fingerprints[b];
+          if (!fa || !fb) return 999;
+          let rgbSum = 0;
+          for (let k = 0; k < fa.data.length; k += 4) {
+            rgbSum +=
+              Math.abs(fa.data[k] - fb.data[k]) +
+              Math.abs(fa.data[k + 1] - fb.data[k + 1]) +
+              Math.abs(fa.data[k + 2] - fb.data[k + 2]);
+          }
+          const rgbDiff = rgbSum / (16 * 24 * 3); // 0..255
+          let histDiff = 0;
+          for (let b = 0; b < 24; b++) histDiff += Math.abs(fa.hist[b] - fb.hist[b]);
+          histDiff /= 3; // 0..2
+          return { rgbDiff, histDiff, score: rgbDiff + histDiff * 60 };
+        }
+
+        function isDuplicateSlot(a, b) {
+          const d = slotDistance(a, b);
+          return d.rgbDiff < 24 || d.histDiff < 0.22;
+        }
+
+        for (let i = 0; i < portraitTiles.length; i++) {
+          for (let j = i + 1; j < portraitTiles.length; j++) {
+            const idxA = portraitTiles[i].idx;
+            const idxB = portraitTiles[j].idx;
+            if (idxA === idxB || isDuplicateSlot(idxA, idxB)) {
+              const used = new Set(portraitTiles.map((pt) => pt.idx));
+              let bestSlot = idxB;
+              let bestMinScore = -1;
+
+              for (let cand = 0; cand < slotCount; cand++) {
+                if (used.has(cand)) continue;
+                let minScore = Infinity;
+                for (let m = 0; m < portraitTiles.length; m++) {
+                  if (m === j) continue;
+                  const s = slotDistance(cand, portraitTiles[m].idx).score;
+                  if (s < minScore) minScore = s;
+                }
+                if (minScore > bestMinScore) {
+                  bestMinScore = minScore;
+                  bestSlot = cand;
+                }
+              }
+
+              if (bestSlot !== idxB) {
+                portraitTiles[j].idx = bestSlot;
+              }
+            }
+          }
+        }
+      } catch (_) {
+        // Ignore SecurityError when previewing directly via file:/// protocol
+      }
+    }
+
     function getAtlasSource(atlasIdx) {
       const a = atlases[atlasIdx];
       if (!a) return null;
       if (a.videoReady && a.video.readyState >= 2) {
-        return { el: a.video, w: a.video.videoWidth, h: a.video.videoHeight };
+        const src = { el: a.video, w: a.video.videoWidth, h: a.video.videoHeight };
+        if (atlasIdx === 1) {
+          if (portraitDedupeStage === 0) {
+            portraitDedupeStage = 1;
+            dedupePortraitTiles(src);
+          } else if (portraitDedupeStage === 1 && a.video.currentTime >= 3.2) {
+            portraitDedupeStage = 2;
+            dedupePortraitTiles(src);
+          }
+        }
+        return src;
       }
       if (a.posterReady && a.posterImg) {
         return { el: a.posterImg, w: a.posterImg.naturalWidth, h: a.posterImg.naturalHeight };
